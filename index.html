@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IVP Application Portal | Arifa Innovation &amp; Incubation Council</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Minimal Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <img class="brand-logo" src="site_logo_1769858651.png" alt="Arifa logo" aria-hidden="true">
+        <div class="brand-text">
+          <strong>Arifa</strong>
+          <span>Innovation &amp; Incubation Council</span>
+        </div>
+      </a>
+
+      <div class="topbar-center">IVP Applicant Portal</div>
+
+      <div class="topbar-actions">
+        <button id="applicant-logout-btn" class="icon-btn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <a href="https://aiic.co.in/money/ivp" class="back-link" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+      Back to aiic.co.in/money/ivp
+    </a>
+
+    <!-- Hero -->
+    <section class="page-header centered" id="applicant-hero">
+      <span class="page-eyebrow">Innovation Voucher Programme</span>
+      <h1>Application for Startup</h1>
+      <p>Register your team and submit your prototype or commercialization proposal for IVP grant support.</p>
+    </section>
+
+    <!-- Grant Summary Strip -->
+    <section class="grant-strip" id="grant-strip">
+      <div class="grant-item">
+        <div class="label">Grant-in-Aid Support</div>
+        <div class="value tabular">₹2 Lakhs – ₹5 Lakhs</div>
+      </div>
+      <div class="grant-item">
+        <div class="label">Eligible Applicants</div>
+        <div class="value">Students &amp; Early Startups</div>
+      </div>
+      <div class="grant-item">
+        <div class="label">Originality Standard</div>
+        <div class="value tabular">Under 15% AI content</div>
+      </div>
+    </section>
+
+    <!-- ================= AUTH / OTP VIEW ================= -->
+    <section id="auth-view" class="card card-narrow">
+      <h2 style="font-family:var(--font-serif);font-size:1.35rem;font-weight:500;margin-bottom:4px;">Applicant Registration</h2>
+      <p class="card-sub" style="margin-bottom:20px;">New applicants verify with a 6-digit code. Returning applicants go straight to their application.</p>
+
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="login-name">Student / Team Leader Name<span class="req">*</span></label>
+          <input type="text" id="login-name" placeholder="Full name" required>
+        </div>
+        <div class="form-group">
+          <label for="login-phone">Contact Number<span class="req">*</span></label>
+          <input type="tel" id="login-phone" placeholder="+91 98765 43210" required>
+        </div>
+        <div class="form-group">
+          <label for="login-email">Email Address<span class="req">*</span></label>
+          <input type="email" id="login-email" placeholder="you@college.edu" required>
+        </div>
+        <button type="submit" class="btn btn-dark btn-block">Continue</button>
+      </form>
+
+      <div id="otp-area" class="hidden" style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border);">
+        <div class="notice notice-accent" id="otp-message"></div>
+        <form id="otp-form">
+          <div class="form-group">
+            <label for="otp-code">Verification Code<span class="req">*</span></label>
+            <input type="text" id="otp-code" class="tabular" placeholder="Enter 6-digit code" maxlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Verify &amp; Open Application</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= MY SUBMISSIONS / STATUS VIEW ================= -->
+    <section id="status-view" class="hidden" style="margin-bottom:24px;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Your Submitted Applications</h2>
+            <p class="card-sub" id="applicant-welcome">Track each stage from submission to final evaluation.</p>
+          </div>
+          <button type="button" id="new-app-btn" class="btn btn-primary btn-sm">+ New Application</button>
+        </div>
+        <div id="applicant-apps-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= 5-STEP APPLICATION WIZARD ================= -->
+    <section id="wizard-view" class="hidden">
+      <nav class="stepper" aria-label="Application steps">
+        <button type="button" class="step-pill active" data-step="1">
+          <span class="step-num">Step 1</span>
+          <span class="step-label">Registration</span>
+        </button>
+        <button type="button" class="step-pill" data-step="2">
+          <span class="step-num">Step 2</span>
+          <span class="step-label">Venture</span>
+        </button>
+        <button type="button" class="step-pill" data-step="3">
+          <span class="step-num">Step 3</span>
+          <span class="step-label">Proposal</span>
+        </button>
+        <button type="button" class="step-pill" data-step="4">
+          <span class="step-num">Step 4</span>
+          <span class="step-label">Milestones</span>
+        </button>
+        <button type="button" class="step-pill" data-step="5">
+          <span class="step-num">Step 5</span>
+          <span class="step-label">Documents</span>
+        </button>
+      </nav>
+
+      <div class="card">
+        <form id="ivp-form" novalidate>
+
+          <!-- STEP 1: Registration Details -->
+          <div class="wizard-step active" data-panel="1">
+            <h2 class="step-title">Registration Details</h2>
+            <p class="step-desc">Confirm your contact information and institution before describing your venture.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="app-name">Student / Team Leader Name</label>
+                <input type="text" id="app-name" readonly>
+              </div>
+              <div class="form-group">
+                <label for="app-institution">Institution Name<span class="req">*</span></label>
+                <input type="text" id="app-institution" placeholder="College or institution name" required>
+              </div>
+              <div class="form-group">
+                <label for="app-email">Email ID</label>
+                <input type="email" id="app-email" readonly>
+              </div>
+              <div class="form-group">
+                <label for="app-phone">Contact No</label>
+                <input type="tel" id="app-phone" readonly>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Venture & Classification -->
+          <div class="wizard-step" data-panel="2">
+            <h2 class="step-title">Venture &amp; Classification</h2>
+            <p class="step-desc">Select your incubation mentor, voucher category, and industry sector.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="app-center">Name of the Incubation Center<span class="req">*</span></label>
+                <input type="text" id="app-center" value="Arifa Innovation &amp; Incubation Council" required>
+              </div>
+              <div class="form-group">
+                <label for="app-mentor">Name of the Mentor<span class="req">*</span></label>
+                <select id="app-mentor" required>
+                  <option value="">Select appropriate mentor</option>
+                  <option value="Dr. Rajesh (Tech &amp; AI)">Dr. Rajesh (Tech &amp; AI)</option>
+                  <option value="Ms. Priya (Agri &amp; Biotech)">Ms. Priya (Agri &amp; Biotech)</option>
+                  <option value="Mr. Karthik (Hardware &amp; IoT)">Mr. Karthik (Hardware &amp; IoT)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="app-title">Project Title<span class="req">*</span></label>
+                <input type="text" id="app-title" placeholder="Concise project title" required>
+              </div>
+              <div class="form-group">
+                <label for="app-product">Name of the Product<span class="req">*</span></label>
+                <input type="text" id="app-product" placeholder="Product or prototype name" required>
+              </div>
+              <div class="form-group">
+                <label for="app-voucher">Innovation Type (Voucher A / Voucher B)<span class="req">*</span></label>
+                <select id="app-voucher" required>
+                  <option value="">Choose voucher</option>
+                  <option value="Voucher A">Voucher A — Prototype &amp; Research</option>
+                  <option value="Voucher B">Voucher B — Commercialization &amp; Pilot</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="app-scheme">Scheme</label>
+                <input type="text" id="app-scheme" value="IVP (Innovation Voucher Programme)" readonly>
+              </div>
+              <div class="form-group">
+                <label for="app-sector">Sector<span class="req">*</span></label>
+                <input type="text" id="app-sector" placeholder="e.g., HealthTech, AgriTech, EdTech" required>
+              </div>
+              <div class="form-group">
+                <label for="app-subsector">Sub Sector<span class="req">*</span></label>
+                <input type="text" id="app-subsector" placeholder="e.g., Wearable Devices, Precision Farming" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="app-invention-type">Is it an invention or an upgrade to existing product/services?<span class="req">*</span></label>
+              <select id="app-invention-type" required>
+                <option value="">Select option</option>
+                <option value="New Invention">New Invention</option>
+                <option value="Upgrade to Existing Product/Service">Upgrade to Existing Product/Service</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STEP 3: Narrative & Proposal -->
+          <div class="wizard-step" data-panel="3">
+            <h2 class="step-title">Proposal &amp; Impact</h2>
+            <p class="step-desc">Write in your own words. Submitted text will be screened to remain below 15% AI-generated content before mentor review.</p>
+
+            <div class="form-group">
+              <label for="app-problem">Problem Statement<span class="req">*</span></label>
+              <textarea id="app-problem" rows="3" placeholder="Clearly state the problem being addressed..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="app-solution">Solution Proposed<span class="req">*</span></label>
+              <textarea id="app-solution" rows="3" placeholder="Describe your proposed solution..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="app-description">Detailed Description of the Product and Services<span class="req">*</span></label>
+              <textarea id="app-description" rows="4" placeholder="Explain how your product works, key specifications, and intended users..." required></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="app-scope">Scope of the Project<span class="req">*</span></label>
+                <textarea id="app-scope" rows="2" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="app-need">Need of this Project<span class="req">*</span></label>
+                <textarea id="app-need" rows="2" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="app-advantage">Competitive and Technical Advantage<span class="req">*</span></label>
+                <textarea id="app-advantage" rows="2" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="app-impact">Social and Environmental Impact<span class="req">*</span></label>
+                <textarea id="app-impact" rows="2" required></textarea>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="app-collaboration">Collaboration with another Companies / Organization</label>
+              <input type="text" id="app-collaboration" placeholder="Partner name or 'None'">
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="app-benefits">Tangible Benefits Expected on the Idea<span class="req">*</span></label>
+                <textarea id="app-benefits" rows="2" required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="app-price-adv">Price Advantage to Customers<span class="req">*</span></label>
+                <textarea id="app-price-adv" rows="2" required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Budget & Milestones -->
+          <div class="wizard-step" data-panel="4">
+            <h2 class="step-title">Budget &amp; Milestones</h2>
+            <p class="step-desc">Provide your total estimated project cost and breakdown across the six activity categories.</p>
+
+            <div class="form-group" style="max-width:340px;">
+              <label for="app-total-cost">Total Cost of the Project (in INR)<span class="req">*</span></label>
+              <input type="number" id="app-total-cost" class="tabular" min="1" placeholder="e.g., 200000" required>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:58%;">Activity</th>
+                    <th>Amount / Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>R&amp;D, Design Studies / Outsourcing Charges, Consultancy, Engineering Design Work</td>
+                    <td><input type="text" id="ms-rd" placeholder="Cost / details"></td>
+                  </tr>
+                  <tr>
+                    <td>Raw materials / Consumables / Spares</td>
+                    <td><input type="text" id="ms-raw" placeholder="Cost / details"></td>
+                  </tr>
+                  <tr>
+                    <td>Fabrication / Manufacturing charges for PoC &amp; Prototype Development</td>
+                    <td><input type="text" id="ms-fab" placeholder="Cost / details"></td>
+                  </tr>
+                  <tr>
+                    <td>Intellectual Property Rights / Patent Filing</td>
+                    <td><input type="text" id="ms-ipr" placeholder="Cost / details"></td>
+                  </tr>
+                  <tr>
+                    <td>Market Research / Testing and Validation / Laboratory Verification / Certification</td>
+                    <td><input type="text" id="ms-market" placeholder="Cost / details"></td>
+                  </tr>
+                  <tr>
+                    <td>Feasibility Studies / Material Studies / Commercialisation Support Services / Consulting / Market Entry Support</td>
+                    <td><input type="text" id="ms-feasibility" placeholder="Cost / details"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- STEP 5: Documents & Review -->
+          <div class="wizard-step" data-panel="5">
+            <h2 class="step-title">Required Documents &amp; Submit</h2>
+            <p class="step-desc">Attach the five required documents. In this UI preview, only filenames are recorded locally.</p>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <strong>1. Aadhaar Card<span class="req">*</span></strong>
+                <span>Accepted: PDF, JPG, PNG</span>
+              </div>
+              <input type="file" id="doc-aadhaar" accept=".pdf,.jpg,.jpeg,.png" required>
+            </div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <strong>2. PPT (Pitch Deck)<span class="req">*</span></strong>
+                <span>Accepted: PPT, PPTX, PDF</span>
+              </div>
+              <input type="file" id="doc-ppt" accept=".ppt,.pptx,.pdf" required>
+            </div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <strong>3. Prototype Model<span class="req">*</span></strong>
+                <span>Accepted: Image, PDF, or Video</span>
+              </div>
+              <input type="file" id="doc-prototype" required>
+            </div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <strong>4. Testing Report<span class="req">*</span></strong>
+                <span>Accepted: PDF, DOC, DOCX, JPG, PNG</span>
+              </div>
+              <input type="file" id="doc-testing" accept=".pdf,.doc,.docx,.jpg,.png" required>
+            </div>
+
+            <div class="file-row">
+              <div class="file-row-info">
+                <strong>5. MSME Registration Certificate<span class="req">*</span></strong>
+                <span>Accepted: PDF, JPG, PNG</span>
+              </div>
+              <input type="file" id="doc-msme" accept=".pdf,.jpg,.jpeg,.png" required>
+            </div>
+
+            <div id="review-summary"></div>
+          </div>
+
+          <!-- Wizard Navigation -->
+          <div class="wizard-footer">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="prev-step-btn" class="btn btn-secondary hidden">Back</button>
+              <button type="button" id="save-draft-btn" class="btn btn-ghost">Save draft</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="back-to-status-btn" class="btn btn-ghost hidden">My applications</button>
+              <button type="button" id="next-step-btn" class="btn btn-dark">Continue</button>
+              <button type="submit" id="submit-app-btn" class="btn btn-primary hidden">Submit IVP Application</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Arifa Innovation &amp; Incubation Council — IVP Application Portal</span>
+      <div class="footer-links">
+        <a href="mentor.html">Mentor workspace</a>
+        <a href="admin.html">Admin workspace</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="detail-modal-title">Application Details</h3>
+        <button type="button" class="modal-close" onclick="IVPStore.closeModal('detail-modal')" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/applicant.js"></script>
+</body>
+</html>
