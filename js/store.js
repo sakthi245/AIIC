@@ -488,10 +488,10 @@ function getVoucherLabel(voucher) {
     document.documentElement.classList.toggle('theme-light', next === 'light');
     try { localStorage.setItem(KEYS.theme, next); } catch {}
     document.querySelectorAll('.lamp-knob').forEach(knob => {
-      knob.setAttribute('aria-pressed', String(next === 'light'));
+      knob.setAttribute('aria-pressed', String(next === 'dark'));
       knob.setAttribute('aria-label', next === 'light'
-        ? 'Light mode is on. Activate to switch to dark mode.'
-        : 'Dark mode is on. Activate to switch to light mode.');
+        ? 'Light mode on, lamp off. Activate to switch to dark mode and light the lamp.'
+        : 'Dark mode on, lamp lit. Activate to switch to light mode and turn the lamp off.');
     });
     return next;
   }
