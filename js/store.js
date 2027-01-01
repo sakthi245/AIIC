@@ -11,7 +11,8 @@ const IVPStore = (() => {
     applicantSession: 'aiic_ivp_applicant_session_v2',
     mentorSession: 'aiic_ivp_mentor_session_v2',
     adminSession: 'aiic_ivp_admin_session_v2',
-    draftPrefix: 'aiic_ivp_draft_v2_'
+    draftPrefix: 'aiic_ivp_draft_v2_',
+    theme: 'aiic_ivp_theme_v2'
   };
 
   const AI_THRESHOLD = 15; // Must be strictly less than 15%
@@ -461,6 +462,58 @@ const IVPStore = (() => {
   const getDraft = (email) => readJSON(KEYS.draftPrefix + email, null);
   const clearDraft = (email) => localStorage.removeItem(KEYS.draftPrefix + email);
 
+  /* ---- Theme (lamp toggle): light is default, dark persists in localStorage ---- */
+  function getTheme() {
+    try {
+      return localStorage.getItem(KEYS.theme) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  }
+
+  function setTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.classList.toggle('theme-dark', next === 'dark');
+    document.documentElement.classList.toggle('theme-light', next === 'light');
+    try { localStorage.setItem(KEYS.theme, next); } catch {}
+    document.querySelectorAll('.lamp-knob').forEach(knob => {
+      knob.setAttribute('aria-pressed', String(next === 'light'));
+      knob.setAttribute('aria-label', next === 'light'
+        ? 'Light mode is on. Activate to switch to dark mode.'
+        : 'Dark mode is on. Activate to switch to light mode.');
+    });
+    return next;
+  }
+
+  function applyTheme() {
+    return setTheme(getTheme());
+  }
+
+  function toggleTheme() {
+    return setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  }
+
+  // Wire the lamp pull-knob: click (or Enter/Space when focused) pulls the string and toggles.
+  function initLampToggle() {
+    applyTheme();
+    document.querySelectorAll('.lamp-knob').forEach(knob => {
+      const pull = () => {
+        const lamp = knob.closest('.theme-lamp');
+        if (lamp) {
+          lamp.classList.remove('pulling');
+          void lamp.offsetWidth; // restart animation if clicked rapidly
+          lamp.classList.add('pulling');
+          setTimeout(() => lamp.classList.remove('pulling'), 480);
+        }
+        toggleTheme();
+      };
+      knob.addEventListener('click', pull);
+      knob.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pull(); }
+      });
+    });
+  }
+
   ensureSeed();
 
   return {
@@ -491,6 +544,11 @@ const IVPStore = (() => {
     setAdminSession,
     saveDraft,
     getDraft,
-    clearDraft
+    clearDraft,
+    getTheme,
+    setTheme,
+    applyTheme,
+    toggleTheme,
+    initLampToggle
   };
 })();
