@@ -51,8 +51,8 @@
 
     <!-- ================= AUTH / OTP VIEW ================= -->
     <section id="auth-view" class="card card-narrow">
-      <h2 style="font-family:var(--font-serif);font-size:1.35rem;font-weight:500;margin-bottom:4px;">Applicant Registration</h2>
-      <p class="card-sub" style="margin-bottom:20px;">New applicants verify with a 6-digit code. Returning applicants go straight to their application.</p>
+      <h2 class="auth-card-title">Applicant Registration</h2>
+      <p class="card-sub auth-card-sub">New applicants verify with a 6-digit code. Returning applicants go straight to their application.</p>
 
       <form id="auth-form">
         <div class="form-group">
@@ -70,7 +70,7 @@
         <button type="submit" class="btn btn-dark btn-block">Continue</button>
       </form>
 
-      <div id="otp-area" class="hidden" style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border);">
+      <div id="otp-area" class="hidden otp-area">
         <div class="notice notice-accent" id="otp-message"></div>
         <form id="otp-form">
           <div class="form-group">
@@ -83,7 +83,7 @@
     </section>
 
     <!-- ================= MY SUBMISSIONS / STATUS VIEW ================= -->
-    <section id="status-view" class="hidden" style="margin-bottom:24px;">
+    <section id="status-view" class="hidden section-gap">
       <div class="card">
         <div class="card-head">
           <div>
@@ -269,7 +269,7 @@
             <h2 class="step-title">Budget &amp; Milestones</h2>
             <p class="step-desc">Provide your total estimated project cost and breakdown across the six activity categories.</p>
 
-            <div class="form-group" style="max-width:340px;">
+            <div class="form-group cost-field">
               <label for="app-total-cost">Total Cost of the Project (in INR)<span class="req">*</span></label>
               <input type="number" id="app-total-cost" class="tabular" min="1" placeholder="e.g., 200000" required>
             </div>
@@ -278,7 +278,7 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th style="width:58%;">Activity</th>
+                    <th class="milestone-activity-col">Activity</th>
                     <th>Amount / Details</th>
                   </tr>
                 </thead>
@@ -362,11 +362,11 @@
 
           <!-- Wizard Navigation -->
           <div class="wizard-footer">
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div class="wizard-nav-group">
               <button type="button" id="prev-step-btn" class="btn btn-secondary hidden">Back</button>
               <button type="button" id="save-draft-btn" class="btn btn-ghost">Save draft</button>
             </div>
-            <div style="display:flex;gap:8px;">
+            <div class="wizard-nav-group-end">
               <button type="button" id="back-to-status-btn" class="btn btn-ghost hidden">My applications</button>
               <button type="button" id="next-step-btn" class="btn btn-dark">Continue</button>
               <button type="submit" id="submit-app-btn" class="btn btn-primary hidden">Submit IVP Application</button>

@@ -1268,3 +1268,5 @@ input[readonly] {
   font-weight: 500;
   letter-spacing: -0.02em;
 }
+
+.milestone-activity-col { width: 58%; }

@@ -132,38 +132,38 @@
             ${aiBadge}
           </div>
 
-          <p style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:14px;">
-            <strong style="color:var(--ink);">Problem:</strong> ${IVPStore.escapeHtml(app.problem)}
+          <p class="problem-text">
+            <strong>Problem:</strong> ${IVPStore.escapeHtml(app.problem)}
           </p>
 
           ${canAct ? `
-            <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;">
+            <div class="review-panel">
               <div class="form-grid">
-                <div class="form-group" style="margin-bottom:10px;">
+                <div class="form-group form-group-tight">
                   <label>Simulated AI % (placeholder until LLM connects)</label>
                   <input type="number" class="tabular" id="ai-input-${app.id}" min="0" max="100" value="${hasAi ? app.aiPercentage : 10}">
                 </div>
-                <div class="form-group" style="margin-bottom:10px;">
+                <div class="form-group form-group-tight">
                   <label>Mentor Digital Signature</label>
                   <input type="text" id="sign-input-${app.id}" value="${IVPStore.escapeHtml(mentor.name)}">
                 </div>
               </div>
-              <div class="form-group" style="margin-bottom:12px;">
+              <div class="form-group form-group-tight-12">
                 <label>Review note (optional)</label>
                 <input type="text" id="note-input-${app.id}" placeholder="Feedback for applicant or admin">
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+              <div class="card-actions">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="window.__viewMentorApp('${app.id}')">Inspect full proposal</button>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="card-actions-end">
                   <button type="button" class="btn btn-danger-outline btn-sm" onclick="window.__returnApp('${app.id}')">Return for revision</button>
                   <button type="button" class="btn btn-success btn-sm" onclick="window.__approveApp('${app.id}')">Approve &amp; forward to Admin</button>
                 </div>
               </div>
             </div>
           ` : `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-              <span style="font-size:0.82rem;color:var(--ink-secondary);">
-                <strong style="color:var(--ink);">Signed by:</strong> ${IVPStore.escapeHtml(app.mentorSignature || '—')}
+            <div class="card-actions">
+              <span class="signed-by">
+                <strong>Signed by:</strong> ${IVPStore.escapeHtml(app.mentorSignature || '—')}
                 ${app.mentorNotes ? ` · ${IVPStore.escapeHtml(app.mentorNotes)}` : ''}
               </span>
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.__viewMentorApp('${app.id}')">Inspect full proposal</button>

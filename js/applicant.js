@@ -223,7 +223,7 @@
       const aiPassed = typeof app.aiPercentage === 'number' && app.aiPercentage < IVPStore.AI_THRESHOLD;
 
       return `
-        <div class="app-card" style="margin-bottom:14px;">
+        <div class="app-card card-gap">
           <div class="app-card-top">
             <div>
               <div class="app-card-title">${IVPStore.escapeHtml(app.title)}</div>
@@ -256,7 +256,7 @@
             </div>
           </div>
 
-          ${app.mentorNotes ? `<div class="notice ${flagged ? 'notice-fail' : ''}" style="margin-bottom:10px;"><strong>Mentor feedback:</strong> ${IVPStore.escapeHtml(app.mentorNotes)}</div>` : ''}
+          ${app.mentorNotes ? `<div class="notice notice-gap ${flagged ? 'notice-fail' : ''}"><strong>Mentor feedback:</strong> ${IVPStore.escapeHtml(app.mentorNotes)}</div>` : ''}
 
           <div class="ai-slot">
             <div><strong>AI Originality Check:</strong> ${IVPStore.escapeHtml(app.aiVerifiedAt || 'Awaiting verification')}</div>
@@ -265,7 +265,7 @@
               : '<span class="badge badge-neutral">Awaiting LLM check</span>'}
           </div>
 
-          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          <div class="card-actions-end">
             <button type="button" class="btn btn-secondary btn-sm" onclick="window.__viewApp('${IVPStore.escapeHtml(app.id)}')">View submission</button>
             ${flagged ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.__editApp('${IVPStore.escapeHtml(app.id)}')">Edit &amp; resubmit</button>` : ''}
           </div>

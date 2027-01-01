@@ -147,12 +147,12 @@
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="window.__saveMarks('${app.id}')">Save Marks &amp; Notify Applicant</button>
           ` : app.marks ? `
-            <div class="rubric-total" style="margin-bottom:0;">
-              <span style="font-size:0.84rem;color:var(--ink-secondary);">
-                Innovation <strong class="tabular" style="font-size:0.9rem;">${app.marks.innovation}/45</strong> ·
-                Scalability <strong class="tabular" style="font-size:0.9rem;">${app.marks.scalability}/25</strong> ·
-                Economic <strong class="tabular" style="font-size:0.9rem;">${app.marks.economic}/20</strong> ·
-                Inclusivity <strong class="tabular" style="font-size:0.9rem;">${app.marks.inclusivity}/10</strong>
+            <div class="rubric-total rubric-total-flush">
+              <span class="rubric-detail">
+                Innovation <strong class="tabular" >${app.marks.innovation}/45</strong> ·
+                Scalability <strong class="tabular" >${app.marks.scalability}/25</strong> ·
+                Economic <strong class="tabular" >${app.marks.economic}/20</strong> ·
+                Inclusivity <strong class="tabular" >${app.marks.inclusivity}/10</strong>
               </span>
               <strong class="tabular">${app.marks.total} / 100</strong>
             </div>

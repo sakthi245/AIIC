@@ -387,7 +387,7 @@ const IVPStore = (() => {
     return `
       <div class="detail-block">
         <h4>Applicant &amp; Venture</h4>
-        <div class="summary-grid" style="margin-top:6px;">
+        <div class="summary-grid summary-gap">
           <div class="summary-cell"><div class="s-label">Application ID</div><div class="s-val tabular">${escapeHtml(app.id)}</div></div>
           <div class="summary-cell"><div class="s-label">Status</div><div class="s-val"><span class="badge ${badgeClassFor(app.status)}">${escapeHtml(app.status)}</span></div></div>
           <div class="summary-cell"><div class="s-label">Applicant</div><div class="s-val">${escapeHtml(app.name)}</div></div>
@@ -426,7 +426,7 @@ const IVPStore = (() => {
 
       <div class="detail-block">
         <h4>Project Milestones</h4>
-        <div class="table-wrap" style="margin-top:6px;">
+        <div class="table-wrap detail-gap">
           <table class="data-table">
             <thead><tr><th>Activity</th><th>Amount / Details</th></tr></thead>
             <tbody>${msRows}</tbody>
@@ -436,7 +436,7 @@ const IVPStore = (() => {
 
       <div class="detail-block">
         <h4>Uploaded Documents</h4>
-        <div class="summary-grid" style="margin-top:6px;">
+        <div class="summary-grid summary-gap">
           <div class="summary-cell"><div class="s-label">Aadhaar Card</div><div class="s-val">${escapeHtml(docs.aadhaar || '—')}</div></div>
           <div class="summary-cell"><div class="s-label">Pitch Deck (PPT)</div><div class="s-val">${escapeHtml(docs.ppt || '—')}</div></div>
           <div class="summary-cell"><div class="s-label">Prototype Model</div><div class="s-val">${escapeHtml(docs.prototype || '—')}</div></div>
