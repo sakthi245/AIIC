@@ -1337,13 +1337,14 @@ input[readonly] {
 .milestone-activity-col { width: 58%; }
 
 /* ============ Light Lamp Toggle ============
-   Pure-CSS table lamp. Lit (light mode, default) = warm glowing shade + halo.
-   Unlit (dark mode, html.theme-dark) = dim gray shade, no halo.
+   Pure-CSS table lamp with a loose, detached pull-string.
+   Light mode (default): lamp is OFF — dim gray shade, no halo.
+   Dark mode (html.theme-dark): lamp is ON — warm glowing shade + pulsing halo.
    Clicking the pull-knob toggles theme; the string pulls down 6px and springs back. */
 .theme-lamp {
   position: relative;
-  width: 44px;
-  height: 48px;
+  width: 48px;
+  height: 52px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1353,21 +1354,20 @@ input[readonly] {
 
 .lamp-glow {
   position: absolute;
-  top: -6px;
+  top: -8px;
   left: 50%;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(circle, var(--lamp-glow) 0%, rgba(255, 249, 196, 0) 70%);
-  opacity: 1;
+  opacity: 0;
   pointer-events: none;
-  animation: lamp-pulse 3.2s ease-in-out infinite;
 }
 
 html.theme-dark .lamp-glow {
-  opacity: 0;
-  animation: none;
+  opacity: 1;
+  animation: lamp-pulse 3.2s ease-in-out infinite;
 }
 
 @keyframes lamp-pulse {
@@ -1381,45 +1381,58 @@ html.theme-dark .lamp-glow {
   width: 30px;
   height: 18px;
   margin-top: 4px;
-  background: var(--lamp-shade);
+  background: var(--lamp-shade-dim);
   clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
   border-radius: 3px;
   transition: background-color 0.4s ease;
 }
 
 html.theme-dark .lamp-shade {
-  background: var(--lamp-shade-dim);
+  background: var(--lamp-shade);
 }
 
 .lamp-stem {
   width: 3px;
   height: 10px;
-  background: var(--lamp-base);
+  background: var(--border-strong);
   transition: background-color 0.4s ease;
+}
+
+html.theme-dark .lamp-stem {
+  background: var(--lamp-base);
 }
 
 .lamp-base {
   width: 20px;
   height: 4px;
   border-radius: 2px;
-  background: var(--lamp-base);
+  background: var(--border-strong);
   transition: background-color 0.4s ease;
 }
 
+html.theme-dark .lamp-base {
+  background: var(--lamp-base);
+}
+
+/* Loose hanging pull-string: detached from the lamp body, offset to the side */
 .lamp-string {
   position: absolute;
-  top: 16px;
-  right: 2px;
+  top: 26px;
+  right: 4px;
   width: 1px;
-  height: 18px;
+  height: 16px;
   background: var(--ink-muted);
   transform-origin: top center;
 }
 
+html.theme-dark .lamp-string {
+  background: var(--lamp-shade);
+}
+
 .lamp-knob {
   position: absolute;
-  top: 32px;
-  right: -2px;
+  top: 40px;
+  right: 0px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1427,6 +1440,10 @@ html.theme-dark .lamp-shade {
   border: 1px solid var(--border-strong);
   cursor: pointer;
   padding: 0;
+}
+
+html.theme-dark .lamp-knob {
+  background: var(--lamp-shade);
 }
 
 .lamp-knob:focus-visible {
