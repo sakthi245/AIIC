@@ -1,54 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap');
 
 :root {
-  /* AIIC IVP design system — Deep Navy + Teal */
-  --bg: #f6f8fc;
-  --bg-subtle: #eef2f7;
-  --surface: #ffffff;
-  --surface-hover: #f2f5fa;
-  --border: #e5e9f2;
-  --border-strong: #c7d2e0;
+  /* AIIC IVP design system — Claude-inspired blood red + dark white (dark theme) */
+  --bg: #0a0a0a;
+  --bg-subtle: #141414;
+  --surface: #1a1a1a;
+  --surface-hover: #242424;
+  --border: #333333;
+  --border-strong: #404040;
 
-  --ink: #112266;
-  --ink-secondary: #4a5a7a;
-  --ink-muted: #7a8aa8;
+  --ink: #eaeaea;
+  --ink-secondary: #a8a8a8;
+  --ink-muted: #7a7a7a;
 
-  --accent: #0f766e;
-  --accent-hover: #0d5f5a;
-  --accent-soft: #e3f2f0;
-  --accent-border: #bfe0dc;
+  --accent: #b91c1c;
+  --accent-hover: #dc2626;
+  --accent-soft: #2d1a1a;
+  --accent-border: #5f2a2a;
 
-  --dark-btn: #1a237e;
-  --dark-btn-hover: #151a5f;
+  --dark-btn: #b91c1c;
+  --dark-btn-hover: #dc2626;
 
-  /* Semantic colors */
-  --pass-bg: #e3f2f0;
-  --pass-ink: #0f766e;
-  --pass-border: #bfe0dc;
+  /* Semantic colors (dark-adapted) */
+  --pass-bg: #163329;
+  --pass-ink: #4ade80;
+  --pass-border: #3f6252;
 
-  --warn-bg: #fdf3e3;
-  --warn-ink: #8c5e1a;
-  --warn-border: #ecd6ae;
+  --warn-bg: #3a260b;
+  --warn-ink: #fcd34d;
+  --warn-border: #713f12;
 
-  --fail-bg: #fbeceb;
-  --fail-ink: #9b3a2e;
-  --fail-border: #ebc9c5;
+  --fail-bg: #3f1414;
+  --fail-ink: #fca5a5;
+  --fail-border: #7f1d1d;
 
-  --info-bg: #eef2f7;
-  --info-ink: #1a237e;
-  --info-border: #c7d2e0;
+  --info-bg: #1e293b;
+  --info-ink: #cbd5e1;
+  --info-border: #334155;
 
   /* Typography */
   --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Layout & Radius */
   --radius-sm: 6px;
   --radius: 8px;
   --radius-lg: 8px;
-  --shadow-xs: 0 1px 2px rgba(26, 35, 126, 0.06);
-  --shadow-sm: 0 1px 3px rgba(26, 35, 126, 0.08);
-  --shadow-lg: 0 8px 24px rgba(26, 35, 126, 0.06);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.4);
 
   --container: 1100px;
   --container-wide: 1300px;
@@ -61,6 +61,7 @@
 }
 
 html {
+  color-scheme: dark;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -73,7 +74,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .tabular {
@@ -309,7 +310,7 @@ a:hover {
 
 .page-header h1 {
   font-family: var(--font-serif);
-  font-size: 2.25rem;
+  font-size: 2rem;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -527,7 +528,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.35);
 }
 
 input[readonly] {
@@ -977,7 +978,7 @@ input[readonly] {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 20, 19, 0.42);
+  background: rgba(0, 0, 0, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1105,7 +1106,7 @@ input[readonly] {
 
 .toast {
   background: var(--dark-btn);
-  color: #ffffff;
+  color: #eaeaea;
   padding: 11px 15px;
   border-radius: var(--radius);
   font-size: 0.84rem;
@@ -1173,4 +1174,97 @@ input[readonly] {
   font-size: 0.82rem;
   color: var(--ink-secondary);
   margin-top: 6px;
+}
+
+/* ============ Shared utilities (replace inline styles) ============ */
+.auth-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.auth-card-sub { margin-bottom: 20px; }
+
+.otp-area {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.section-gap { margin-bottom: 24px; }
+.card-gap { margin-bottom: 14px; }
+.notice-gap { margin-bottom: 10px; }
+.summary-gap { margin-top: 6px; }
+.detail-gap { margin-top: 6px; }
+
+.problem-text {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  margin-bottom: 14px;
+}
+
+.problem-text strong { color: var(--ink); }
+
+.review-panel {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.form-group-tight { margin-bottom: 10px; }
+.form-group-tight-12 { margin-bottom: 12px; }
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-actions-end {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.signed-by {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.signed-by strong { color: var(--ink); }
+
+.rubric-detail {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.rubric-detail strong { font-size: 0.9rem; }
+.rubric-total-flush { margin-bottom: 0; }
+
+.cost-field { max-width: 340px; }
+
+.wizard-nav-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.wizard-nav-group-end {
+  display: flex;
+  gap: 8px;
+}
+
+.login-view-pad { padding-top: 24px; }
+
+.dashboard-title {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
