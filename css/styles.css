@@ -123,7 +123,7 @@ a:hover {
   gap: 14px;
   color: var(--ink);
   text-decoration: none;
-  flex-shrink: 0;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -210,13 +210,18 @@ a:hover {
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   white-space: nowrap;
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  text-align: center;
+  justify-self: center;
+  max-width: fit-content;
+  margin: 0 auto;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
 }
 
 .actions-right {
@@ -1159,6 +1164,7 @@ input[readonly] {
   .step-pill .step-label { font-size: 0.8rem; }
   .timeline { grid-template-columns: 1fr 1fr; }
   .asf-badge { display: none; }
+  .asf-brand { display: none; }
 }
 
 @media (max-width: 600px) {
