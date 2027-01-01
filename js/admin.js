@@ -24,7 +24,7 @@
     document.querySelectorAll('#admin-filters .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll('#admin-filters .chip').forEach(c => c.classList.toggle('active', c === btn));
+        document.querySelectorAll('#admin-filters .chip').forEach(c => { c.classList.toggle('active', c === btn); c.setAttribute('aria-pressed', String(c === btn)); });
         renderList();
       });
     });
@@ -76,9 +76,9 @@
 
     document.getElementById('admin-stats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Total applications</div><div class="stat-value tabular">${apps.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Pending mentor</div><div class="stat-value tabular">${pending}</div></div>
       <div class="stat-card"><div class="stat-label">Ready to score</div><div class="stat-value tabular">${ready}</div></div>
       <div class="stat-card"><div class="stat-label">Evaluated</div><div class="stat-value tabular">${evaluated}</div></div>
-      <div class="stat-card"><div class="stat-label">With mentor</div><div class="stat-value tabular">${pending}</div></div>
     `;
   }
 

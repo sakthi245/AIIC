@@ -24,7 +24,7 @@
     document.querySelectorAll('#mentor-filters .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll('#mentor-filters .chip').forEach(c => c.classList.toggle('active', c === btn));
+        document.querySelectorAll('#mentor-filters .chip').forEach(c => { c.classList.toggle('active', c === btn); c.setAttribute('aria-pressed', String(c === btn)); });
         renderList();
       });
     });
@@ -84,7 +84,7 @@
     document.getElementById('mentor-stats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Assigned</div><div class="stat-value tabular">${apps.length}</div></div>
       <div class="stat-card"><div class="stat-label">Pending review</div><div class="stat-value tabular">${pending}</div></div>
-      <div class="stat-card"><div class="stat-label">Approved</div><div class="stat-value tabular">${verified}</div></div>
+      <div class="stat-card"><div class="stat-label">Verified</div><div class="stat-value tabular">${verified}</div></div>
       <div class="stat-card"><div class="stat-label">Returned</div><div class="stat-value tabular">${returned}</div></div>
     `;
   }
