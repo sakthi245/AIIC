@@ -170,7 +170,7 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 28px;
   flex-wrap: nowrap;
 }
 
@@ -179,7 +179,7 @@ a:hover {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   color: var(--ink);
   text-decoration: none;
   flex: 0 1 auto;
@@ -343,7 +343,7 @@ a:hover {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 48px 28px 80px;
+  padding: 48px 48px 80px;
 }
 
 .page-wrap.wide {
