@@ -60,9 +60,12 @@ site_logo_1769858651.png   AIIC logo
 asf.webp            ASF Startup Forum logo
 ```
 
-Design system: Deep Navy `#1a237e` + Teal `#0f766e` on `#f6f8fc`, Source Serif 4
-headings, system sans body text, 6–8px radius, minimal shadows. Vanilla HTML/CSS/JS,
-no frameworks. Google Fonts loads Source Serif 4 only.
+Design system: Claude-inspired dark theme — blood red `#b91c1c` / `#dc2626` accent on
+near-black `#0a0a0a` with dark-white `#eaeaea` text, Source Serif 4 headings and
+brand names, Inter body/UI text, 6–8px radius, minimal shadows, no backdrop blur
+or hover animations. Vanilla HTML/CSS/JS, no frameworks. All styling lives in the
+shared `css/styles.css` design tokens; pages and JS templates use shared classes
+with no inline styles.
 
 ## Phase 2 hooks
 
