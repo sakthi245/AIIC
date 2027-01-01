@@ -1571,3 +1571,6 @@ html.theme-dark .lamp-knob {
   margin-top: 6px;
   min-height: 1.2em;
 }
+
+.otp-code-display { letter-spacing: 0.25em; }
+.otp-code-hint { color: var(--ink-muted); }

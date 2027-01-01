@@ -107,16 +107,13 @@
       if (otpMessageEl) {
         otpMessageEl.innerHTML =
           `Verification code sent to <strong>${IVPStore.escapeHtml(email)}</strong>: ` +
-          `<strong class="tabular" style="letter-spacing:0.25em;">${generatedOTP}</strong>` +
-          `<br><small style="color:var(--ink-muted);">Enter this 6-digit code below to verify.</small>`;
+          `<strong class="tabular otp-code-display">${generatedOTP}</strong>` +
+          `<br><small class="otp-code-hint">Enter this 6-digit code below to verify.</small>`;
         otpMessageEl.className = 'notice notice-accent';
-        otpMessageEl.style.display = 'block';
       }
 
       if (otpAreaEl) {
         otpAreaEl.classList.remove('hidden');
-        otpAreaEl.style.display = 'block';
-        otpAreaEl.style.visibility = 'visible';
       }
 
       if (otpCodeEl) {
@@ -143,7 +140,7 @@
       const errorEl = document.getElementById('otp-error');
 
       if (errorEl) {
-        errorEl.style.display = 'none';
+        errorEl.classList.add('hidden');
         errorEl.textContent = '';
       }
 
@@ -167,7 +164,7 @@
       if (code !== generatedOTP) {
         if (errorEl) {
           errorEl.textContent = 'Incorrect verification code. Please check the code shown above and try again.';
-          errorEl.style.display = 'block';
+          errorEl.classList.remove('hidden');
         }
         IVPStore.showToast('Incorrect code. Please try again.', 'fail');
         if (otpCodeEl) otpCodeEl.focus();
