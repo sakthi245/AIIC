@@ -1335,3 +1335,119 @@ input[readonly] {
 }
 
 .milestone-activity-col { width: 58%; }
+
+/* ============ Light Lamp Toggle ============
+   Pure-CSS table lamp. Lit (light mode, default) = warm glowing shade + halo.
+   Unlit (dark mode, html.theme-dark) = dim gray shade, no halo.
+   Clicking the pull-knob toggles theme; the string pulls down 6px and springs back. */
+.theme-lamp {
+  position: relative;
+  width: 44px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.lamp-glow {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lamp-glow) 0%, rgba(255, 249, 196, 0) 70%);
+  opacity: 1;
+  pointer-events: none;
+  animation: lamp-pulse 3.2s ease-in-out infinite;
+}
+
+html.theme-dark .lamp-glow {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes lamp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+.lamp-shade {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 18px;
+  margin-top: 4px;
+  background: var(--lamp-shade);
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+  border-radius: 3px;
+  transition: background-color 0.4s ease;
+}
+
+html.theme-dark .lamp-shade {
+  background: var(--lamp-shade-dim);
+}
+
+.lamp-stem {
+  width: 3px;
+  height: 10px;
+  background: var(--lamp-base);
+  transition: background-color 0.4s ease;
+}
+
+.lamp-base {
+  width: 20px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lamp-base);
+  transition: background-color 0.4s ease;
+}
+
+.lamp-string {
+  position: absolute;
+  top: 16px;
+  right: 2px;
+  width: 1px;
+  height: 18px;
+  background: var(--ink-muted);
+  transform-origin: top center;
+}
+
+.lamp-knob {
+  position: absolute;
+  top: 32px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-secondary);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  padding: 0;
+}
+
+.lamp-knob:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-lamp.pulling .lamp-string,
+.theme-lamp.pulling .lamp-knob {
+  animation: lamp-pull 0.45s ease;
+}
+
+@keyframes lamp-pull {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(6px); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-glow { animation: none; }
+  .theme-lamp.pulling .lamp-string,
+  .theme-lamp.pulling .lamp-knob { animation: none; }
+  body { transition: none; }
+}
