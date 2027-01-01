@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap');
 
 :root {
   /* AIIC IVP design system — Deep Navy + Teal */
@@ -45,7 +45,7 @@
   /* Layout & Radius */
   --radius-sm: 6px;
   --radius: 8px;
-  --radius-lg: 10px;
+  --radius-lg: 8px;
   --shadow-xs: 0 1px 2px rgba(26, 35, 126, 0.06);
   --shadow-sm: 0 1px 3px rgba(26, 35, 126, 0.08);
   --shadow-lg: 0 8px 24px rgba(26, 35, 126, 0.06);
@@ -373,34 +373,6 @@ a:hover {
   margin-top: 6px;
 }
 
-/* ============ Grant Strip (minimal landing context) ============ */
-.grant-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.grant-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-}
-
-.grant-item .label {
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-  margin-bottom: 6px;
-}
-
-.grant-item .value {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  font-weight: 500;
-  color: var(--ink);
-}
-
 /* ============ Wizard Stepper ============ */
 .stepper {
   display: grid;
@@ -544,6 +516,11 @@ textarea {
   resize: vertical;
   min-height: 120px;
   line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 input:focus,
@@ -1001,7 +978,6 @@ input[readonly] {
   position: fixed;
   inset: 0;
   background: rgba(20, 20, 19, 0.42);
-  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1178,7 +1154,6 @@ input[readonly] {
 /* ============ Responsive ============ */
 @media (max-width: 780px) {
   .stats-row { grid-template-columns: repeat(2, 1fr); }
-  .grant-strip { grid-template-columns: 1fr; }
   .stepper { grid-template-columns: repeat(5, minmax(56px, 1fr)); overflow-x: auto; }
   .step-pill .step-label { font-size: 0.8rem; }
   .timeline { grid-template-columns: 1fr 1fr; }
@@ -1193,4 +1168,9 @@ input[readonly] {
   .card { padding: 24px; }
   .topbar-inner { padding: 0 20px; }
   .topbar-center { display: none; }
+}
+.file-existing {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin-top: 6px;
 }
