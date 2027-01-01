@@ -64,8 +64,9 @@ Design system: Claude.ai-inspired light theme by default — warm off-white `#fa
 page, white surfaces, near-black `#1a1a1a` text, blood red `#b91c1c` accent —
 with the previous dark theme (near-black `#0a0a0a`, dark-white `#eaeaea` text)
 available via the lamp toggle in the header. Pull the lamp string to switch
-between light and dark; the lamp glows warm when lit (light mode) and dims when
-unlit (dark mode), and the choice is remembered in `localStorage`. Source Serif 4
+between light and dark; the lamp is dim and unlit in light mode and glows warm
+in dark mode, and the choice is remembered in `localStorage`. Required documents
+in the applicant wizard use drag-and-drop boxes (or click to browse). Source Serif 4
 headings and brand names, Inter body/UI text, 6–8px radius, soft shadows, no
 backdrop blur or hover animations. Vanilla HTML/CSS/JS, no frameworks. All styling
 lives in the shared `css/styles.css` design tokens; pages and JS templates use
