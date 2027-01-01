@@ -1516,7 +1516,11 @@ html.theme-dark .lamp-knob {
   border-radius: var(--radius);
   background: var(--surface);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.file-drop-zone:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .file-drop-zone:hover {
@@ -1539,7 +1543,8 @@ html.theme-dark .lamp-knob {
 }
 
 .drop-zone-icon {
-  font-size: 1.6rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
 }
 
 .drop-zone-text {
