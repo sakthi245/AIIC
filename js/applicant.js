@@ -6,9 +6,9 @@
   let generatedOTP = null;
   let pendingUser = null;
   let currentUser = IVPStore.getApplicantSession();
+  let editingAppId = null; // set when re-opening a returned application for revision
 
   const authView = document.getElementById('auth-view');
-  const grantStrip = document.getElementById('grant-strip');
   const statusView = document.getElementById('status-view');
   const wizardView = document.getElementById('wizard-view');
   const logoutBtn = document.getElementById('applicant-logout-btn');
@@ -104,7 +104,6 @@
 
   function enterPortal(user) {
     authView.classList.add('hidden');
-    grantStrip.classList.add('hidden');
     logoutBtn.classList.remove('hidden');
 
     document.getElementById('app-name').value = user.name;
@@ -125,7 +124,6 @@
     currentUser = null;
     IVPStore.setApplicantSession(null);
     authView.classList.remove('hidden');
-    grantStrip.classList.remove('hidden');
     statusView.classList.add('hidden');
     wizardView.classList.add('hidden');
     logoutBtn.classList.add('hidden');
@@ -145,12 +143,69 @@
   }
 
   function openWizard() {
+    editingAppId = null;
+    document.getElementById('submit-app-btn').textContent = 'Submit IVP Application';
     statusView.classList.add('hidden');
     wizardView.classList.remove('hidden');
     backToStatusBtn.classList.toggle('hidden', getMyApps().length === 0);
     loadDraft();
     goToStep(1);
   }
+
+  function resetWizardForm() {
+    document.getElementById('ivp-form').reset();
+    document.getElementById('app-name').value = currentUser.name;
+    document.getElementById('app-phone').value = currentUser.phone;
+    document.getElementById('app-email').value = currentUser.email;
+    document.getElementById('app-center').value = 'Arifa Innovation & Incubation Council';
+    document.getElementById('app-scheme').value = 'IVP (Innovation Voucher Programme)';
+    document.querySelectorAll('.file-existing').forEach(el => el.remove());
+  }
+
+  // Re-open a returned application with its saved values so the applicant can revise and resubmit.
+  window.__editApp = function (appId) {
+    const app = IVPStore.getApps().find(a => a.id === appId);
+    if (!app) return;
+    editingAppId = appId;
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+    set('app-institution', app.institution);
+    set('app-center', app.center);
+    set('app-mentor', app.mentor);
+    set('app-title', app.title);
+    set('app-product', app.product);
+    set('app-voucher', app.voucher);
+    set('app-sector', app.sector);
+    set('app-subsector', app.subsector);
+    set('app-invention-type', app.inventionType);
+    set('app-problem', app.problem);
+    set('app-solution', app.solution);
+    set('app-description', app.description);
+    set('app-scope', app.scope);
+    set('app-need', app.need);
+    set('app-advantage', app.advantage);
+    set('app-impact', app.impact);
+    set('app-collaboration', app.collaboration);
+    set('app-benefits', app.benefits);
+    set('app-price-adv', app.priceAdv);
+    set('app-total-cost', app.totalCost);
+    IVPStore.MILESTONE_LABELS.forEach(m => set(m.id, app.milestones && app.milestones[m.id]));
+    // Show previously uploaded filenames; a new selection replaces the name on submit.
+    const docMap = { 'doc-aadhaar': app.documents?.aadhaar, 'doc-ppt': app.documents?.ppt, 'doc-prototype': app.documents?.prototype, 'doc-testing': app.documents?.testing, 'doc-msme': app.documents?.msme };
+    Object.entries(docMap).forEach(([id, name]) => {
+      const el = document.getElementById(id);
+      if (!el || !name) return;
+      const note = document.createElement('div');
+      note.className = 'file-existing';
+      note.textContent = `Current file: ${name} — choose a new file only to replace it.`;
+      el.closest('.file-row').appendChild(note);
+    });
+    document.getElementById('submit-app-btn').textContent = 'Resubmit IVP Application';
+    statusView.classList.add('hidden');
+    wizardView.classList.remove('hidden');
+    backToStatusBtn.classList.remove('hidden');
+    goToStep(1);
+    IVPStore.showToast('Returned application reopened. Revise the flagged sections, then resubmit.', 'warn');
+  };
 
   function renderMyApps() {
     const container = document.getElementById('applicant-apps-list');
@@ -203,8 +258,16 @@
 
           ${app.mentorNotes ? `<div class="notice ${flagged ? 'notice-fail' : ''}" style="margin-bottom:10px;"><strong>Mentor feedback:</strong> ${IVPStore.escapeHtml(app.mentorNotes)}</div>` : ''}
 
-          <div style="display:flex;justify-content:flex-end;">
+          <div class="ai-slot">
+            <div><strong>AI Originality Check:</strong> ${IVPStore.escapeHtml(app.aiVerifiedAt || 'Awaiting verification')}</div>
+            ${typeof app.aiPercentage === 'number'
+              ? `<span class="badge ${app.aiPercentage < IVPStore.AI_THRESHOLD ? 'badge-pass' : 'badge-fail'} tabular">${app.aiPercentage}% AI ${app.aiPercentage < IVPStore.AI_THRESHOLD ? '· Pass (< 15%)' : '· Flagged (≥ 15%)'}</span>`
+              : '<span class="badge badge-neutral">Awaiting LLM check</span>'}
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="window.__viewApp('${IVPStore.escapeHtml(app.id)}')">View submission</button>
+            ${flagged ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.__editApp('${IVPStore.escapeHtml(app.id)}')">Edit &amp; resubmit</button>` : ''}
           </div>
         </div>
       `;
@@ -217,6 +280,7 @@
     const fields = panel.querySelectorAll('input[required], select[required], textarea[required]');
     for (const el of fields) {
       if (el.type === 'file') {
+        if (editingAppId) continue; // keep existing filename unless a new file is chosen
         if (!el.files || el.files.length === 0) {
           if (!silent) {
             IVPStore.showToast('Please attach all 5 required documents before submitting.', 'warn');
@@ -372,7 +436,23 @@
     };
 
     const apps = IVPStore.getApps();
-    apps.unshift(newApp);
+    const isResubmission = Boolean(editingAppId);
+    if (isResubmission) {
+      const idx = apps.findIndex(a => a.id === editingAppId);
+      if (idx >= 0) {
+        // Keep original documents unless a replacement file was chosen.
+        Object.keys(newApp.documents).forEach(k => {
+          if (newApp.documents[k] === 'Not uploaded') newApp.documents[k] = apps[idx].documents?.[k] || 'Not uploaded';
+        });
+        newApp.id = apps[idx].id;
+        newApp.submittedAt = apps[idx].submittedAt;
+        apps[idx] = newApp;
+      } else {
+        apps.unshift(newApp);
+      }
+    } else {
+      apps.unshift(newApp);
+    }
     IVPStore.saveApps(apps);
     IVPStore.clearDraft(currentUser.email);
 
@@ -380,7 +460,7 @@
     IVPStore.logEmail(
       newApp.email,
       `Application Submitted: ${newApp.id}`,
-      `Your IVP proposal "${newApp.title}" (${newApp.voucher}) has been queued for AI originality verification (< ${IVPStore.AI_THRESHOLD}%) and assigned to ${newApp.mentor}.`,
+      `Your IVP proposal "${newApp.title}" (${newApp.voucher}) has been ${isResubmission ? 'resubmitted and queued' : 'queued'} for AI originality verification (< ${IVPStore.AI_THRESHOLD}%) and assigned to ${newApp.mentor}.`,
       'pass'
     );
     if (mentorObj) {
@@ -392,12 +472,9 @@
       );
     }
 
-    document.getElementById('ivp-form').reset();
-    document.getElementById('app-name').value = currentUser.name;
-    document.getElementById('app-phone').value = currentUser.phone;
-    document.getElementById('app-email').value = currentUser.email;
-    document.getElementById('app-center').value = 'Arifa Innovation & Incubation Council';
-    document.getElementById('app-scheme').value = 'IVP (Innovation Voucher Programme)';
+    resetWizardForm();
+    editingAppId = null;
+    document.getElementById('submit-app-btn').textContent = 'Submit IVP Application';
 
     showStatusView();
   }
