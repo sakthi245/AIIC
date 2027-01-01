@@ -1337,7 +1337,8 @@ input[readonly] {
 .milestone-activity-col { width: 58%; }
 
 /* ============ Light Lamp Toggle ============
-   Pure-CSS table lamp with a loose, detached pull-string.
+   Pure-CSS table lamp. The pull-string hangs from the shade's lower-right
+   edge as one assembly with the knob, so it reads as part of the lamp.
    Light mode (default): lamp is OFF — dim gray shade, no halo.
    Dark mode (html.theme-dark): lamp is ON — warm glowing shade + pulsing halo.
    Clicking the pull-knob toggles theme; the string pulls down 6px and springs back. */
@@ -1414,15 +1415,26 @@ html.theme-dark .lamp-base {
   background: var(--lamp-base);
 }
 
-/* Loose hanging pull-string: detached from the lamp body, offset to the side */
+/* Pull assembly: anchored to the shade's lower-right edge (shade bottom is at
+   margin-top 4px + height 18px = 22px; shade spans x 9px..39px in the 48px box).
+   The string starts at the shade edge so it visibly belongs to the lamp, and
+   the knob sits directly below it. The whole assembly springs on pull. */
+.lamp-pull {
+  position: absolute;
+  top: 20px;
+  right: 11px;
+  width: 9px;
+  height: 26px;
+  transform-origin: top center;
+}
+
 .lamp-string {
   position: absolute;
-  top: 26px;
-  right: 4px;
+  top: 0;
+  left: 4px;
   width: 1px;
-  height: 16px;
+  height: 17px;
   background: var(--ink-muted);
-  transform-origin: top center;
 }
 
 html.theme-dark .lamp-string {
@@ -1431,8 +1443,8 @@ html.theme-dark .lamp-string {
 
 .lamp-knob {
   position: absolute;
-  top: 40px;
-  right: 0px;
+  top: 17px;
+  left: 0;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1451,21 +1463,23 @@ html.theme-dark .lamp-knob {
   outline-offset: 2px;
 }
 
-.theme-lamp.pulling .lamp-string,
-.theme-lamp.pulling .lamp-knob {
-  animation: lamp-pull 0.45s ease;
+.theme-lamp.pulling .lamp-pull {
+  animation: lamp-pull 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Springy pull: quick tug down, overshoot up past rest, damped settle. */
 @keyframes lamp-pull {
-  0% { transform: translateY(0); }
-  40% { transform: translateY(6px); }
-  100% { transform: translateY(0); }
+  0% { transform: translateY(0) scaleY(1); }
+  18% { transform: translateY(7px) scaleY(1.12); }
+  38% { transform: translateY(-3px) scaleY(0.94); }
+  58% { transform: translateY(2px) scaleY(1.04); }
+  78% { transform: translateY(-1px) scaleY(0.99); }
+  100% { transform: translateY(0) scaleY(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lamp-glow { animation: none; }
-  .theme-lamp.pulling .lamp-string,
-  .theme-lamp.pulling .lamp-knob { animation: none; }
+  .theme-lamp.pulling .lamp-pull { animation: none; }
   body { transition: none; }
 }
 
