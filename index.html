@@ -49,22 +49,6 @@
       <p>Register your team and submit your prototype or commercialization proposal for IVP grant support.</p>
     </section>
 
-    <!-- Grant Summary Strip -->
-    <section class="grant-strip" id="grant-strip">
-      <div class="grant-item">
-        <div class="label">Grant-in-Aid Support</div>
-        <div class="value tabular">₹2 Lakhs – ₹5 Lakhs</div>
-      </div>
-      <div class="grant-item">
-        <div class="label">Eligible Applicants</div>
-        <div class="value">Students &amp; Early Startups</div>
-      </div>
-      <div class="grant-item">
-        <div class="label">Originality Standard</div>
-        <div class="value tabular">Under 15% AI content</div>
-      </div>
-    </section>
-
     <!-- ================= AUTH / OTP VIEW ================= -->
     <section id="auth-view" class="card card-narrow">
       <h2 style="font-family:var(--font-serif);font-size:1.35rem;font-weight:500;margin-bottom:4px;">Applicant Registration</h2>
@@ -352,9 +336,9 @@
             <div class="file-row">
               <div class="file-row-info">
                 <strong>3. Prototype Model<span class="req">*</span></strong>
-                <span>Accepted: Image, PDF, or Video</span>
+                <span>Accepted: JPG, PNG, PDF, MP4, MOV, WebM</span>
               </div>
-              <input type="file" id="doc-prototype" required>
+              <input type="file" id="doc-prototype" accept=".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm" required>
             </div>
 
             <div class="file-row">
@@ -397,18 +381,18 @@
     <div class="footer-inner">
       <span>Arifa Innovation &amp; Incubation Council — IVP Application Portal</span>
       <div class="footer-links">
-        <a href="mentor.html">Mentor workspace</a>
-        <a href="admin.html">Admin workspace</a>
+        <a href="mentor.html">Staff Login — Mentor</a>
+        <a href="admin.html">Staff Login — Admin</a>
       </div>
     </div>
   </footer>
 
   <!-- Detail Modal -->
-  <div id="detail-modal" class="modal-overlay hidden">
+  <div id="detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="detail-modal-title">Application Details</h3>
-        <button type="button" class="modal-close" onclick="IVPStore.closeModal('detail-modal')" aria-label="Close">&times;</button>
+        <button type="button" class="modal-close" onclick="IVPStore.closeModal('detail-modal')" aria-label="Close application details">&times;</button>
       </div>
       <div class="modal-body" id="detail-modal-body"></div>
     </div>

@@ -112,22 +112,22 @@
   </footer>
 
   <!-- Detail Modal -->
-  <div id="detail-modal" class="modal-overlay hidden">
+  <div id="detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="detail-modal-title">Proposal Details</h3>
-        <button type="button" class="modal-close" onclick="IVPStore.closeModal('detail-modal')" aria-label="Close">&times;</button>
+        <button type="button" class="modal-close" onclick="IVPStore.closeModal('detail-modal')" aria-label="Close dialog">&times;</button>
       </div>
       <div class="modal-body" id="detail-modal-body"></div>
     </div>
   </div>
 
   <!-- Alerts Modal -->
-  <div id="inbox-modal" class="modal-overlay hidden">
+  <div id="inbox-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="inbox-modal-title">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>Notification Log</h3>
-        <button type="button" class="modal-close" onclick="IVPStore.closeModal('inbox-modal')" aria-label="Close">&times;</button>
+        <h3 id="inbox-modal-title">Notification Log</h3>
+        <button type="button" class="modal-close" onclick="IVPStore.closeModal('inbox-modal')" aria-label="Close dialog">&times;</button>
       </div>
       <div class="modal-body" id="inbox-list"></div>
     </div>
