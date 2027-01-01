@@ -27,6 +27,7 @@
   ];
 
   function init() {
+    IVPStore.initLampToggle();
     document.getElementById('auth-form').addEventListener('submit', handleAuth);
     document.getElementById('otp-form').addEventListener('submit', handleOtpVerify);
     document.getElementById('ivp-form').addEventListener('submit', handleSubmit);

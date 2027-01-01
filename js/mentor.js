@@ -9,6 +9,7 @@
   const logoutBtn = document.getElementById('mentor-logout-btn');
 
   function init() {
+    IVPStore.initLampToggle();
     IVPStore.updateBadge();
     document.getElementById('mentor-login-form').addEventListener('submit', handleLogin);
     logoutBtn.addEventListener('click', handleLogout);

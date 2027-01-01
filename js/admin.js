@@ -9,6 +9,7 @@
   const logoutBtn = document.getElementById('admin-logout-btn');
 
   function init() {
+    IVPStore.initLampToggle();
     IVPStore.updateBadge();
     document.getElementById('admin-login-form').addEventListener('submit', handleLogin);
     logoutBtn.addEventListener('click', handleLogout);
