@@ -114,6 +114,8 @@ a:hover {
   flex-wrap: nowrap;
 }
 
+
+
 .brand {
   display: flex;
   align-items: center;
@@ -136,6 +138,47 @@ a:hover {
   display: block;
   object-fit: contain;
 }
+
+/* ASF Startup Forum brand block */
+.asf-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.asf-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.asf-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.asf-text strong {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.asf-text span {
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+
+
 
 .brand-text {
   display: flex;
@@ -172,7 +215,14 @@ a:hover {
 .topbar-actions {
   display: flex;
   align-items: center;
+  gap: 14px;
+}
+
+.actions-right {
+  display: flex;
+  align-items: center;
   gap: 10px;
+  margin-left: auto;
 }
 
 .asf-badge {
