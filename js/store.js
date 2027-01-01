@@ -514,7 +514,7 @@ function getVoucherLabel(voucher) {
           lamp.classList.remove('pulling');
           void lamp.offsetWidth; // restart animation if clicked rapidly
           lamp.classList.add('pulling');
-          setTimeout(() => lamp.classList.remove('pulling'), 480);
+          setTimeout(() => lamp.classList.remove('pulling'), 720);
         }
         toggleTheme();
       };
