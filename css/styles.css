@@ -1,5 +1,73 @@
 :root {
-  /* AIIC IVP design system — Claude-inspired blood red + dark white (dark theme) */
+  /* AIIC IVP design system — Claude.ai light theme (default) */
+  --bg: #fafafa;
+  --bg-subtle: #f2f2f2;
+  --surface: #ffffff;
+  --surface-hover: #f7f7f7;
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+
+  --ink: #1a1a1a;
+  --ink-secondary: #525252;
+  --ink-muted: #737373;
+
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
+  --accent-soft: #fbe7e7;
+  --accent-border: #fca5a5;
+
+  --dark-btn: #b91c1c;
+  --dark-btn-hover: #991b1b;
+
+  /* Semantic colors (light) */
+  --pass-bg: #dcfce7;
+  --pass-ink: #166534;
+  --pass-border: #86efac;
+
+  --warn-bg: #fef3c7;
+  --warn-ink: #92400e;
+  --warn-border: #fcd34d;
+
+  --fail-bg: #fee2e2;
+  --fail-ink: #991b1b;
+  --fail-border: #fca5a5;
+
+  --info-bg: #f1f5f9;
+  --info-ink: #1a1a1a;
+  --info-border: #cbd5e1;
+
+  /* Typography */
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Layout & Radius */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 8px;
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  --container: 1100px;
+  --container-wide: 1300px;
+
+  /* Lamp (lit = light mode) */
+  --lamp-shade: #f5f5dc;
+  --lamp-shade-dim: #a8a8a8;
+  --lamp-base: #d4d4d4;
+  --lamp-glow: rgba(255, 249, 196, 0.55);
+  --overlay: rgba(26, 26, 26, 0.45);
+  --focus-ring: rgba(185, 28, 28, 0.18);
+}
+
+html {
+  color-scheme: light;
+}
+
+/* Dark mode — toggled by the lamp pull-string, persisted in localStorage */
+html.theme-dark {
+  color-scheme: dark;
+
   --bg: #0a0a0a;
   --bg-subtle: #141414;
   --surface: #1a1a1a;
@@ -19,7 +87,7 @@
   --dark-btn: #b91c1c;
   --dark-btn-hover: #dc2626;
 
-  /* Semantic colors (dark-adapted) */
+  /* Semantic colors (dark) */
   --pass-bg: #163329;
   --pass-ink: #4ade80;
   --pass-border: #3f6252;
@@ -36,20 +104,13 @@
   --info-ink: #cbd5e1;
   --info-border: #334155;
 
-  /* Typography */
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-
-  /* Layout & Radius */
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 8px;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.4);
 
-  --container: 1100px;
-  --container-wide: 1300px;
+  --lamp-base: #404040;
+  --overlay: rgba(0, 0, 0, 0.72);
+  --focus-ring: rgba(185, 28, 28, 0.35);
 }
 
 *, *::before, *::after {
@@ -59,20 +120,20 @@
 }
 
 html {
-  color-scheme: dark;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
+  transition: background-color 0.4s ease, color 0.4s ease;
   font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--ink);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .tabular {
@@ -118,7 +179,7 @@ a:hover {
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   color: var(--ink);
   text-decoration: none;
   flex: 0 1 auto;
@@ -130,9 +191,9 @@ a:hover {
 }
 
 .brand-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
   flex-shrink: 0;
   display: block;
   object-fit: contain;
@@ -164,14 +225,14 @@ a:hover {
 
 .asf-text strong {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .asf-text span {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   color: var(--ink-secondary);
   font-weight: 500;
 }
@@ -187,14 +248,14 @@ a:hover {
 
 .brand-text strong {
   font-family: var(--font-serif);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .brand-text span {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   color: var(--ink-secondary);
   font-weight: 500;
 }
@@ -315,7 +376,7 @@ a:hover {
   font-family: var(--font-serif);
   font-size: 2rem;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   color: var(--ink);
   margin-bottom: 10px;
@@ -481,7 +542,7 @@ a:hover {
 
 .form-group label {
   display: block;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--ink);
   margin-bottom: 8px;
@@ -512,7 +573,7 @@ textarea {
   border-radius: var(--radius-sm);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 0.95rem;
   outline: none;
 }
 
@@ -531,7 +592,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.35);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 input[readonly] {
@@ -663,7 +724,7 @@ input[readonly] {
   padding: 11px 20px;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 500;
   border: 1px solid transparent;
   cursor: pointer;
@@ -981,7 +1042,7 @@ input[readonly] {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1270,7 +1331,7 @@ input[readonly] {
   font-family: var(--font-serif);
   font-size: 1.75rem;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .milestone-activity-col { width: 58%; }
