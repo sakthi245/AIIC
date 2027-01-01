@@ -1,4 +1,4 @@
-/* Applicant-only portal logic: OTP verification, 5-step wizard, draft saving, and personal status tracker */
+/* Applicant-only portal logic: Unified registration + OTP on one page, 5-step wizard, drag-drop docs, personal status tracker */
 
 (() => {
   const TOTAL_STEPS = 5;
@@ -6,16 +6,12 @@
   let generatedOTP = null;
   let pendingUser = null;
   let currentUser = IVPStore.getApplicantSession();
-  let editingAppId = null; // set when re-opening a returned application for revision
+  let editingAppId = null;
 
   const authView = document.getElementById('auth-view');
   const statusView = document.getElementById('status-view');
   const wizardView = document.getElementById('wizard-view');
   const logoutBtn = document.getElementById('applicant-logout-btn');
-  const prevBtn = document.getElementById('prev-step-btn');
-  const nextBtn = document.getElementById('next-step-btn');
-  const submitBtn = document.getElementById('submit-app-btn');
-  const backToStatusBtn = document.getElementById('back-to-status-btn');
 
   const FIELD_IDS = [
     'app-institution', 'app-center', 'app-mentor', 'app-title', 'app-product',
@@ -27,16 +23,16 @@
   ];
 
   function init() {
-    IVPStore.initLampToggle();
-    document.getElementById('auth-form').addEventListener('submit', handleAuth);
-    document.getElementById('otp-form').addEventListener('submit', handleOtpVerify);
-    document.getElementById('ivp-form').addEventListener('submit', handleSubmit);
-    logoutBtn.addEventListener('click', handleLogout);
-    prevBtn.addEventListener('click', () => goToStep(currentStep - 1));
-    nextBtn.addEventListener('click', handleNext);
-    document.getElementById('save-draft-btn').addEventListener('click', saveDraft);
-    document.getElementById('new-app-btn').addEventListener('click', () => openWizard());
-    backToStatusBtn.addEventListener('click', () => showStatusView());
+    try { IVPStore.initLampToggle(); } catch (e) { console.warn('Lamp toggle init failed:', e); }
+
+    const authForm = document.getElementById('auth-form');
+    const otpForm = document.getElementById('otp-form');
+    const ivpForm = document.getElementById('ivp-form');
+
+    if (authForm) authForm.addEventListener('submit', handleAuth);
+    if (otpForm) otpForm.addEventListener('submit', handleOtpVerify);
+    if (ivpForm) ivpForm.addEventListener('submit', handleSubmit);
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 
     document.querySelectorAll('.step-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -47,71 +43,157 @@
       });
     });
 
+    const prevBtn = document.getElementById('prev-step-btn');
+    const nextBtn = document.getElementById('next-step-btn');
+    if (prevBtn) prevBtn.addEventListener('click', () => goToStep(currentStep - 1));
+    if (nextBtn) nextBtn.addEventListener('click', handleNext);
+
+    // Drag-drop setup for all 5 document inputs
+    setupDragDrop('doc-aadhaar', 'drop-aadhaar');
+    setupDragDrop('doc-ppt', 'drop-ppt');
+    setupDragDrop('doc-prototype', 'drop-prototype');
+    setupDragDrop('doc-testing', 'drop-testing');
+    setupDragDrop('doc-msme', 'drop-msme');
+
     if (currentUser) {
       enterPortal(currentUser);
     }
   }
 
+  /* ---------- Unified Registration + OTP ---------- */
+
   function handleAuth(e) {
     e.preventDefault();
-    const name = document.getElementById('login-name').value.trim();
-    const phone = document.getElementById('login-phone').value.trim();
-    const email = document.getElementById('login-email').value.trim().toLowerCase();
 
-    if (!name || !phone || !email) {
-      IVPStore.showToast('Please enter your name, contact number, and email.', 'fail');
-      return;
+    try {
+      const nameEl = document.getElementById('login-name');
+      const institutionEl = document.getElementById('login-institution');
+      const phoneEl = document.getElementById('login-phone');
+      const emailEl = document.getElementById('login-email');
+      const otpAreaEl = document.getElementById('otp-area');
+      const otpMessageEl = document.getElementById('otp-message');
+      const otpCodeEl = document.getElementById('otp-code');
+
+      const name = nameEl ? nameEl.value.trim() : '';
+      const institution = institutionEl ? institutionEl.value.trim() : '';
+      const phone = phoneEl ? phoneEl.value.trim() : '';
+      const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+
+      if (!name || !institution || !phone || !email) {
+        IVPStore.showToast('Please fill in all fields: name, institution, contact number, and email.', 'fail');
+        return;
+      }
+
+      if (!email.includes('@') || !email.includes('.')) {
+        IVPStore.showToast('Please enter a valid email address.', 'fail');
+        if (emailEl) emailEl.focus();
+        return;
+      }
+
+      const users = IVPStore.getUsers();
+      const existing = users.find(u => u.email === email && u.phone === phone);
+
+      if (existing) {
+        currentUser = existing;
+        IVPStore.setApplicantSession(existing);
+        enterPortal(existing);
+        IVPStore.showToast(`Welcome back, ${IVPStore.escapeHtml(existing.name)}.`, 'pass');
+        return;
+      }
+
+      pendingUser = { name, institution, phone, email };
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+
+      if (otpMessageEl) {
+        otpMessageEl.innerHTML =
+          `Verification code sent to <strong>${IVPStore.escapeHtml(email)}</strong>: ` +
+          `<strong class="tabular" style="letter-spacing:0.25em;">${generatedOTP}</strong>` +
+          `<br><small style="color:var(--ink-muted);">Enter this 6-digit code below to verify.</small>`;
+        otpMessageEl.className = 'notice notice-accent';
+        otpMessageEl.style.display = 'block';
+      }
+
+      if (otpAreaEl) {
+        otpAreaEl.classList.remove('hidden');
+        otpAreaEl.style.display = 'block';
+        otpAreaEl.style.visibility = 'visible';
+      }
+
+      if (otpCodeEl) {
+        otpCodeEl.value = '';
+        otpCodeEl.focus();
+      }
+
+      const prevError = document.getElementById('otp-error');
+      if (prevError) prevError.remove();
+
+      IVPStore.showToast('Verification code generated. Enter the code shown above.', 'info');
+    } catch (err) {
+      IVPStore.showToast('Something went wrong. Please refresh and try again.', 'fail');
+      console.error('OTP generation error:', err);
     }
-
-    const users = IVPStore.getUsers();
-    const existing = users.find(u => u.email === email && u.phone === phone);
-
-    if (existing) {
-      currentUser = existing;
-      IVPStore.setApplicantSession(existing);
-      enterPortal(existing);
-      IVPStore.showToast(`Welcome back, ${IVPStore.escapeHtml(existing.name)}.`, 'pass');
-      return;
-    }
-
-    pendingUser = { name, phone, email };
-    generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-    document.getElementById('otp-message').innerHTML =
-      `Preview verification code for <strong>${IVPStore.escapeHtml(email)}</strong>: <strong class="tabular">${generatedOTP}</strong>`;
-    document.getElementById('otp-area').classList.remove('hidden');
-    IVPStore.showToast('Verification code generated.', 'info');
   }
 
   function handleOtpVerify(e) {
     e.preventDefault();
-    const code = document.getElementById('otp-code').value.trim();
-    if (!generatedOTP || code !== generatedOTP) {
-      IVPStore.showToast('Invalid verification code. Please try again.', 'fail');
-      return;
+
+    try {
+      const otpCodeEl = document.getElementById('otp-code');
+      const code = otpCodeEl ? otpCodeEl.value.trim() : '';
+      const errorEl = document.getElementById('otp-error');
+
+      if (errorEl) {
+        errorEl.style.display = 'none';
+        errorEl.textContent = '';
+      }
+
+      if (!generatedOTP) {
+        IVPStore.showToast('No verification code was generated. Please click Send OTP Code again.', 'fail');
+        return;
+      }
+
+      if (!code) {
+        IVPStore.showToast('Please enter the 6-digit verification code shown above.', 'fail');
+        if (otpCodeEl) otpCodeEl.focus();
+        return;
+      }
+
+      if (code.length !== 6 || !/^\d{6}$/.test(code)) {
+        IVPStore.showToast('Verification code must be exactly 6 digits.', 'fail');
+        if (otpCodeEl) otpCodeEl.focus();
+        return;
+      }
+
+      if (code !== generatedOTP) {
+        if (errorEl) {
+          errorEl.textContent = 'Incorrect verification code. Please check the code shown above and try again.';
+          errorEl.style.display = 'block';
+        }
+        IVPStore.showToast('Incorrect code. Please try again.', 'fail');
+        if (otpCodeEl) otpCodeEl.focus();
+        return;
+      }
+
+      const users = IVPStore.getUsers();
+      users.push(pendingUser);
+      IVPStore.saveUsers(users);
+
+      currentUser = pendingUser;
+      IVPStore.setApplicantSession(currentUser);
+      pendingUser = null;
+      generatedOTP = null;
+
+      enterPortal(currentUser);
+      IVPStore.showToast('Account verified. Ready to complete your IVP application.', 'pass');
+    } catch (err) {
+      IVPStore.showToast('Something went wrong during verification.', 'fail');
+      console.error('OTP verify error:', err);
     }
-
-    const users = IVPStore.getUsers();
-    users.push(pendingUser);
-    IVPStore.saveUsers(users);
-
-    currentUser = pendingUser;
-    IVPStore.setApplicantSession(currentUser);
-    pendingUser = null;
-    generatedOTP = null;
-
-    enterPortal(currentUser);
-    IVPStore.showToast('Account verified. Ready to complete your IVP application.', 'pass');
   }
 
   function enterPortal(user) {
-    authView.classList.add('hidden');
-    logoutBtn.classList.remove('hidden');
-
-    document.getElementById('app-name').value = user.name;
-    document.getElementById('app-phone').value = user.phone;
-    document.getElementById('app-email').value = user.email;
-    document.getElementById('applicant-welcome').textContent =
-      `Signed in as ${user.name} (${user.email})`;
+    if (authView) authView.classList.add('hidden');
+    if (logoutBtn) logoutBtn.classList.remove('hidden');
 
     const myApps = getMyApps();
     if (myApps.length > 0) {
@@ -124,13 +206,22 @@
   function handleLogout() {
     currentUser = null;
     IVPStore.setApplicantSession(null);
-    authView.classList.remove('hidden');
-    statusView.classList.add('hidden');
-    wizardView.classList.add('hidden');
-    logoutBtn.classList.add('hidden');
-    document.getElementById('otp-area').classList.add('hidden');
-    document.getElementById('otp-code').value = '';
+
+    if (authView) authView.classList.remove('hidden');
+    if (statusView) statusView.classList.add('hidden');
+    if (wizardView) wizardView.classList.add('hidden');
+    if (logoutBtn) logoutBtn.classList.add('hidden');
+
+    const otpAreaEl = document.getElementById('otp-area');
+    if (otpAreaEl) otpAreaEl.classList.add('hidden');
+
+    const otpCodeEl = document.getElementById('otp-code');
+    if (otpCodeEl) otpCodeEl.value = '';
+
+    IVPStore.showToast('Signed out.', 'info');
   }
+
+  /* ---------- Application views ---------- */
 
   function getMyApps() {
     if (!currentUser) return [];
@@ -138,32 +229,36 @@
   }
 
   function showStatusView() {
-    wizardView.classList.add('hidden');
-    statusView.classList.remove('hidden');
+    if (wizardView) wizardView.classList.add('hidden');
+    if (statusView) statusView.classList.remove('hidden');
     renderMyApps();
   }
 
   function openWizard() {
     editingAppId = null;
-    document.getElementById('submit-app-btn').textContent = 'Submit IVP Application';
-    statusView.classList.add('hidden');
-    wizardView.classList.remove('hidden');
-    backToStatusBtn.classList.toggle('hidden', getMyApps().length === 0);
+    const submitBtnEl = document.getElementById('submit-app-btn');
+    if (submitBtnEl) submitBtnEl.textContent = 'Submit IVP Application';
+
+    if (statusView) statusView.classList.add('hidden');
+    if (wizardView) wizardView.classList.remove('hidden');
+
+    const backBtn = document.getElementById('back-to-status-btn');
+    if (backBtn) backBtn.classList.toggle('hidden', getMyApps().length === 0);
+
     loadDraft();
     goToStep(1);
   }
 
   function resetWizardForm() {
-    document.getElementById('ivp-form').reset();
-    document.getElementById('app-name').value = currentUser.name;
-    document.getElementById('app-phone').value = currentUser.phone;
-    document.getElementById('app-email').value = currentUser.email;
+    const ivpForm = document.getElementById('ivp-form');
+    if (ivpForm) ivpForm.reset();
+
     document.getElementById('app-center').value = 'Arifa Innovation & Incubation Council';
     document.getElementById('app-scheme').value = 'IVP (Innovation Voucher Programme)';
+
     document.querySelectorAll('.file-existing').forEach(el => el.remove());
   }
 
-  // Re-open a returned application with its saved values so the applicant can revise and resubmit.
   window.__editApp = function (appId) {
     const app = IVPStore.getApps().find(a => a.id === appId);
     if (!app) return;
@@ -190,7 +285,7 @@
     set('app-price-adv', app.priceAdv);
     set('app-total-cost', app.totalCost);
     IVPStore.MILESTONE_LABELS.forEach(m => set(m.id, app.milestones && app.milestones[m.id]));
-    // Show previously uploaded filenames; a new selection replaces the name on submit.
+
     const docMap = { 'doc-aadhaar': app.documents?.aadhaar, 'doc-ppt': app.documents?.ppt, 'doc-prototype': app.documents?.prototype, 'doc-testing': app.documents?.testing, 'doc-msme': app.documents?.msme };
     Object.entries(docMap).forEach(([id, name]) => {
       const el = document.getElementById(id);
@@ -198,12 +293,14 @@
       const note = document.createElement('div');
       note.className = 'file-existing';
       note.textContent = `Current file: ${name} — choose a new file only to replace it.`;
-      el.closest('.file-row').appendChild(note);
+      el.closest('.file-drop-row').appendChild(note);
     });
+
     document.getElementById('submit-app-btn').textContent = 'Resubmit IVP Application';
-    statusView.classList.add('hidden');
-    wizardView.classList.remove('hidden');
-    backToStatusBtn.classList.remove('hidden');
+    if (statusView) statusView.classList.add('hidden');
+    if (wizardView) wizardView.classList.remove('hidden');
+    const backBtn = document.getElementById('back-to-status-btn');
+    if (backBtn) backBtn.classList.remove('hidden');
     goToStep(1);
     IVPStore.showToast('Returned application reopened. Revise the flagged sections, then resubmit.', 'warn');
   };
@@ -211,6 +308,8 @@
   function renderMyApps() {
     const container = document.getElementById('applicant-apps-list');
     const apps = getMyApps();
+
+    if (!container) return;
 
     if (apps.length === 0) {
       container.innerHTML = '<p class="card-sub">You have not submitted an application yet.</p>';
@@ -275,13 +374,15 @@
     }).join('');
   }
 
+  /* ---------- Wizard ---------- */
+
   function validateStep(step, silent = false) {
     const panel = document.querySelector(`.wizard-step[data-panel="${step}"]`);
     if (!panel) return true;
     const fields = panel.querySelectorAll('input[required], select[required], textarea[required]');
     for (const el of fields) {
       if (el.type === 'file') {
-        if (editingAppId) continue; // keep existing filename unless a new file is chosen
+        if (editingAppId) continue;
         if (!el.files || el.files.length === 0) {
           if (!silent) {
             IVPStore.showToast('Please attach all 5 required documents before submitting.', 'warn');
@@ -320,9 +421,13 @@
       pill.classList.toggle('done', s < currentStep);
     });
 
-    prevBtn.classList.toggle('hidden', currentStep === 1);
-    nextBtn.classList.toggle('hidden', currentStep === TOTAL_STEPS);
-    submitBtn.classList.toggle('hidden', currentStep !== TOTAL_STEPS);
+    const prevBtn = document.getElementById('prev-step-btn');
+    const nextBtn = document.getElementById('next-step-btn');
+    const submitBtn = document.getElementById('submit-app-btn');
+
+    if (prevBtn) prevBtn.classList.toggle('hidden', currentStep === 1);
+    if (nextBtn) nextBtn.classList.toggle('hidden', currentStep === TOTAL_STEPS);
+    if (submitBtn) submitBtn.classList.toggle('hidden', currentStep !== TOTAL_STEPS);
 
     if (currentStep === TOTAL_STEPS) {
       renderReviewSummary();
@@ -333,6 +438,7 @@
 
   function renderReviewSummary() {
     const box = document.getElementById('review-summary');
+    if (!box) return;
     const title = document.getElementById('app-title').value.trim() || '—';
     const product = document.getElementById('app-product').value.trim() || '—';
     const voucher = document.getElementById('app-voucher').value || '—';
@@ -396,7 +502,7 @@
     const newApp = {
       id: 'IVP-' + Date.now().toString().slice(-5),
       name: currentUser.name,
-      institution: document.getElementById('app-institution').value.trim(),
+      institution: currentUser.institution,
       phone: currentUser.phone,
       email: currentUser.email,
       center: document.getElementById('app-center').value.trim(),
@@ -441,7 +547,6 @@
     if (isResubmission) {
       const idx = apps.findIndex(a => a.id === editingAppId);
       if (idx >= 0) {
-        // Keep original documents unless a replacement file was chosen.
         Object.keys(newApp.documents).forEach(k => {
           if (newApp.documents[k] === 'Not uploaded') newApp.documents[k] = apps[idx].documents?.[k] || 'Not uploaded';
         });
@@ -475,7 +580,8 @@
 
     resetWizardForm();
     editingAppId = null;
-    document.getElementById('submit-app-btn').textContent = 'Submit IVP Application';
+    const submitBtnEl = document.getElementById('submit-app-btn');
+    if (submitBtnEl) submitBtnEl.textContent = 'Submit IVP Application';
 
     showStatusView();
   }
@@ -487,6 +593,57 @@
     document.getElementById('detail-modal-body').innerHTML = IVPStore.renderDetailBody(app);
     document.getElementById('detail-modal').classList.remove('hidden');
   };
+
+  /* ---------- Drag & Drop for Documents ---------- */
+
+  function setupDragDrop(inputId, dropZoneId) {
+    const input = document.getElementById(inputId);
+    const dropZone = document.getElementById(dropZoneId);
+    if (!input || !dropZone) return;
+
+    const displayName = document.getElementById(`file-name-${inputId.replace('doc-', '')}`);
+
+    dropZone.addEventListener('click', () => input.click());
+
+    input.addEventListener('change', () => {
+      updateFileName(input, displayName);
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('drag-over');
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('drag-over');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('drag-over');
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) {
+        const file = files[0];
+        input.files = files;
+        updateFileName(input, displayName);
+      }
+    });
+  }
+
+  function updateFileName(input, displayNameEl) {
+    if (input.files && input.files.length > 0) {
+      const name = input.files[0].name;
+      if (displayNameEl) {
+        displayNameEl.textContent = `Selected: ${name}`;
+        displayNameEl.style.color = 'var(--ink)';
+        displayNameEl.style.fontWeight = '500';
+      }
+    }
+  }
 
   init();
 })();

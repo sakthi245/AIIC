@@ -17,6 +17,17 @@ const IVPStore = (() => {
 
   const AI_THRESHOLD = 15; // Must be strictly less than 15%
 
+const VOUCHER_DETAILS = {
+  'Voucher A': { label: 'Idea to Prototype', price: 300000 },
+  'Voucher B': { label: 'Prototype to Market', price: 700000 },
+};
+
+function getVoucherLabel(voucher) {
+  const d = VOUCHER_DETAILS[voucher];
+  if (!d) return voucher;
+  return `${voucher} — ${d.label} (₹${d.price.toLocaleString('en-IN')})`;
+}
+
   const MENTORS = [
     { email: 'rajesh@aiic.org', pass: 'mentor123', name: 'Dr. Rajesh (Tech & AI)' },
     { email: 'priya@aiic.org', pass: 'mentor123', name: 'Ms. Priya (Agri & Biotech)' },
@@ -395,7 +406,7 @@ const IVPStore = (() => {
           <div class="summary-cell"><div class="s-label">Institution</div><div class="s-val">${escapeHtml(app.institution)}</div></div>
           <div class="summary-cell"><div class="s-label">Email</div><div class="s-val">${escapeHtml(app.email)}</div></div>
           <div class="summary-cell"><div class="s-label">Contact</div><div class="s-val tabular">${escapeHtml(app.phone)}</div></div>
-          <div class="summary-cell"><div class="s-label">Voucher / Scheme</div><div class="s-val">${escapeHtml(app.voucher)} — ${escapeHtml(app.scheme || 'IVP')}</div></div>
+          <div class="summary-cell"><div class="s-label">Voucher / Scheme</div><div class="s-val">${IVPStore.getVoucherLabel(app.voucher)} — ${escapeHtml(app.scheme || 'IVP')}</div></div>
           <div class="summary-cell"><div class="s-label">Sector / Sub-sector</div><div class="s-val">${escapeHtml(app.sector)} / ${escapeHtml(app.subsector)}</div></div>
           <div class="summary-cell"><div class="s-label">Invention Type</div><div class="s-val">${escapeHtml(app.inventionType || '—')}</div></div>
           <div class="summary-cell"><div class="s-label">Total Project Cost</div><div class="s-val tabular">${formatINR(app.totalCost)}</div></div>
@@ -549,6 +560,7 @@ const IVPStore = (() => {
     setTheme,
     applyTheme,
     toggleTheme,
-    initLampToggle
+    initLampToggle,
+    getVoucherLabel
   };
 })();

@@ -111,7 +111,7 @@
               <div class="app-meta">
                 <span class="tabular">${IVPStore.escapeHtml(app.id)}</span>
                 <span>${IVPStore.escapeHtml(app.name)} (${IVPStore.escapeHtml(app.email)})</span>
-                <span>${IVPStore.escapeHtml(app.voucher)}</span>
+                <span>${IVPStore.getVoucherLabel(app.voucher)}</span>
                 <span class="tabular">${IVPStore.formatINR(app.totalCost)}</span>
               </div>
             </div>

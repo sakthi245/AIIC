@@ -19,7 +19,7 @@
         </div>
       </a>
 
-      <div class="topbar-center">IVP Applicant Portal</div>
+      <div class="topbar-center">IVP Application Portal</div>
 
       <div class="theme-lamp" aria-hidden="false">
         <div class="lamp-glow" aria-hidden="true"></div>
@@ -39,13 +39,14 @@
           </div>
         </div>
         <div class="actions-right">
-          <button id="applicant-logout-btn" class="icon-btn" type="button">Sign out</button>
+          <button id="applicant-logout-btn" class="icon-btn hidden" type="button">Sign out</button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="page-wrap">
+
     <a href="https://aiic.co.in/money/ivp" class="back-link" target="_blank" rel="noopener">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
       Back to aiic.co.in/money/ivp
@@ -58,115 +59,81 @@
       <p>Register your team and submit your prototype or commercialization proposal for IVP grant support.</p>
     </section>
 
-    <!-- ================= AUTH / OTP VIEW ================= -->
+    <!-- ================= STEP 1: REGISTRATION + OTP (ONE PAGE, BEFORE SIGN-IN) ================= -->
     <section id="auth-view" class="card card-narrow">
-      <h2 class="auth-card-title">Applicant Registration</h2>
-      <p class="card-sub auth-card-sub">New applicants verify with a 6-digit code. Returning applicants go straight to their application.</p>
+      <h2 class="auth-card-title">Step 1: Register &amp; Verify</h2>
+      <p class="card-sub auth-card-sub">Enter your details and verify with a 6-digit code to access the application portal.</p>
 
+      <!-- Registration form (always visible) -->
       <form id="auth-form">
-        <div class="form-group">
-          <label for="login-name">Student / Team Leader Name<span class="req">*</span></label>
-          <input type="text" id="login-name" placeholder="Full name" required>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="login-name">Student / Team Leader Name<span class="req">*</span></label>
+            <input type="text" id="login-name" placeholder="Full name" required>
+          </div>
+          <div class="form-group">
+            <label for="login-institution">Institution Name<span class="req">*</span></label>
+            <input type="text" id="login-institution" placeholder="College or institution name" required>
+          </div>
+          <div class="form-group">
+            <label for="login-email">Email Address<span class="req">*</span></label>
+            <input type="email" id="login-email" placeholder="you@college.edu" required>
+          </div>
+          <div class="form-group">
+            <label for="login-phone">Contact Number<span class="req">*</span></label>
+            <input type="tel" id="login-phone" placeholder="+91 98765 43210" required>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="login-phone">Contact Number<span class="req">*</span></label>
-          <input type="tel" id="login-phone" placeholder="+91 98765 43210" required>
-        </div>
-        <div class="form-group">
-          <label for="login-email">Email Address<span class="req">*</span></label>
-          <input type="email" id="login-email" placeholder="you@college.edu" required>
-        </div>
-        <button type="submit" class="btn btn-dark btn-block">Continue</button>
+        <button type="submit" id="send-otp-btn" class="btn btn-dark btn-block">Send OTP Code</button>
       </form>
 
-      <div id="otp-area" class="hidden otp-area">
+      <!-- OTP verification (hidden until code sent) -->
+      <div id="otp-area" class="otp-area hidden" style="display: none;">
         <div class="notice notice-accent" id="otp-message"></div>
+        <div id="otp-error" class="notice notice-fail" style="display:none;"></div>
         <form id="otp-form">
           <div class="form-group">
-            <label for="otp-code">Verification Code<span class="req">*</span></label>
-            <input type="text" id="otp-code" class="tabular" placeholder="Enter 6-digit code" maxlength="6" required>
+            <label for="otp-code">6-Digit Verification Code<span class="req">*</span></label>
+            <input type="text" id="otp-code" class="tabular" placeholder="000000" maxlength="6" required>
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Verify &amp; Open Application</button>
+          <button type="submit" id="verify-otp-btn" class="btn btn-primary btn-block">Verify &amp; Sign In</button>
         </form>
       </div>
     </section>
 
-    <!-- ================= MY SUBMISSIONS / STATUS VIEW ================= -->
-    <section id="status-view" class="hidden section-gap">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>Your Submitted Applications</h2>
-            <p class="card-sub" id="applicant-welcome">Track each stage from submission to final evaluation.</p>
-          </div>
-          <button type="button" id="new-app-btn" class="btn btn-primary btn-sm">+ New Application</button>
-        </div>
-        <div id="applicant-apps-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= 5-STEP APPLICATION WIZARD ================= -->
+    <!-- ================= SIGNED-IN WIZARD (4 STEPS: Venture, Proposal, Budget, Documents) ================= -->
     <section id="wizard-view" class="hidden">
       <nav class="stepper" aria-label="Application steps">
         <button type="button" class="step-pill active" data-step="1">
-          <span class="step-num">Step 1</span>
-          <span class="step-label">Registration</span>
+          <span class="step-num">1</span>
+          <span class="step-label">Venture &amp; Classification</span>
         </button>
         <button type="button" class="step-pill" data-step="2">
-          <span class="step-num">Step 2</span>
-          <span class="step-label">Venture</span>
+          <span class="step-num">2</span>
+          <span class="step-label">Proposal &amp; Impact</span>
         </button>
         <button type="button" class="step-pill" data-step="3">
-          <span class="step-num">Step 3</span>
-          <span class="step-label">Proposal</span>
+          <span class="step-num">3</span>
+          <span class="step-label">Budget &amp; Milestones</span>
         </button>
         <button type="button" class="step-pill" data-step="4">
-          <span class="step-num">Step 4</span>
-          <span class="step-label">Milestones</span>
-        </button>
-        <button type="button" class="step-pill" data-step="5">
-          <span class="step-num">Step 5</span>
-          <span class="step-label">Documents</span>
+          <span class="step-num">4</span>
+          <span class="step-label">Documents &amp; Submit</span>
         </button>
       </nav>
 
       <div class="card">
         <form id="ivp-form" novalidate>
 
-          <!-- STEP 1: Registration Details -->
+          <!-- STEP 1: Venture & Classification -->
           <div class="wizard-step active" data-panel="1">
-            <h2 class="step-title">Registration Details</h2>
-            <p class="step-desc">Confirm your contact information and institution before describing your venture.</p>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="app-name">Student / Team Leader Name</label>
-                <input type="text" id="app-name" readonly>
-              </div>
-              <div class="form-group">
-                <label for="app-institution">Institution Name<span class="req">*</span></label>
-                <input type="text" id="app-institution" placeholder="College or institution name" required>
-              </div>
-              <div class="form-group">
-                <label for="app-email">Email ID</label>
-                <input type="email" id="app-email" readonly>
-              </div>
-              <div class="form-group">
-                <label for="app-phone">Contact No</label>
-                <input type="tel" id="app-phone" readonly>
-              </div>
-            </div>
-          </div>
-
-          <!-- STEP 2: Venture & Classification -->
-          <div class="wizard-step" data-panel="2">
             <h2 class="step-title">Venture &amp; Classification</h2>
             <p class="step-desc">Select your incubation mentor, voucher category, and industry sector.</p>
 
             <div class="form-grid">
               <div class="form-group">
                 <label for="app-center">Name of the Incubation Center<span class="req">*</span></label>
-                <input type="text" id="app-center" value="Arifa Innovation &amp; Incubation Council" required>
+                <input type="text" id="app-center" value="Arifa Innovation &amp; Incubation Council" readonly>
               </div>
               <div class="form-group">
                 <label for="app-mentor">Name of the Mentor<span class="req">*</span></label>
@@ -186,15 +153,15 @@
                 <input type="text" id="app-product" placeholder="Product or prototype name" required>
               </div>
               <div class="form-group">
-                <label for="app-voucher">Innovation Type (Voucher A / Voucher B)<span class="req">*</span></label>
+                <label for="app-voucher">Innovation Voucher<span class="req">*</span></label>
                 <select id="app-voucher" required>
                   <option value="">Choose voucher</option>
-                  <option value="Voucher A">Voucher A — Prototype &amp; Research</option>
-                  <option value="Voucher B">Voucher B — Commercialization &amp; Pilot</option>
+                  <option value="Voucher A">Voucher A — Idea to Prototype (₹3,00,000)</option>
+                  <option value="Voucher B">Voucher B — Prototype to Market (₹7,00,000)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="app-scheme">Scheme</label>
+                <label for="app-scheme">Scheme<span class="req">*</span></label>
                 <input type="text" id="app-scheme" value="IVP (Innovation Voucher Programme)" readonly>
               </div>
               <div class="form-group">
@@ -217,8 +184,8 @@
             </div>
           </div>
 
-          <!-- STEP 3: Narrative & Proposal -->
-          <div class="wizard-step" data-panel="3">
+          <!-- STEP 2: Narrative & Impact -->
+          <div class="wizard-step" data-panel="2">
             <h2 class="step-title">Proposal &amp; Impact</h2>
             <p class="step-desc">Write in your own words. Submitted text will be screened to remain below 15% AI-generated content before mentor review.</p>
 
@@ -273,14 +240,14 @@
             </div>
           </div>
 
-          <!-- STEP 4: Budget & Milestones -->
-          <div class="wizard-step" data-panel="4">
+          <!-- STEP 3: Budget & Milestones -->
+          <div class="wizard-step" data-panel="3">
             <h2 class="step-title">Budget &amp; Milestones</h2>
             <p class="step-desc">Provide your total estimated project cost and breakdown across the six activity categories.</p>
 
             <div class="form-group cost-field">
               <label for="app-total-cost">Total Cost of the Project (in INR)<span class="req">*</span></label>
-              <input type="number" id="app-total-cost" class="tabular" min="1" placeholder="e.g., 200000" required>
+              <input type="text" id="app-total-cost" class="tabular" inputmode="numeric" placeholder="e.g., 200000" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="10">
             </div>
 
             <div class="table-wrap">
@@ -321,49 +288,84 @@
             </div>
           </div>
 
-          <!-- STEP 5: Documents & Review -->
-          <div class="wizard-step" data-panel="5">
-            <h2 class="step-title">Required Documents &amp; Submit</h2>
-            <p class="step-desc">Attach the five required documents. In this UI preview, only filenames are recorded locally.</p>
+          <!-- STEP 4: Documents & Review -->
+          <div class="wizard-step" data-panel="4">
+            <h2 class="step-title">Documents &amp; Submit</h2>
+            <p class="step-desc">Attach the five required documents. Drag and drop files onto each box, or click to browse.</p>
 
-            <div class="file-row">
+            <div class="file-drop-row">
               <div class="file-row-info">
                 <strong>1. Aadhaar Card<span class="req">*</span></strong>
                 <span>Accepted: PDF, JPG, PNG</span>
               </div>
-              <input type="file" id="doc-aadhaar" accept=".pdf,.jpg,.jpeg,.png" required>
+              <div class="file-drop-zone" id="drop-aadhaar" data-id="doc-aadhaar" data-accept=".pdf,.jpg,.jpeg,.png">
+                <input type="file" id="doc-aadhaar" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" required>
+                <div class="drop-zone-content">
+                  <span class="drop-zone-icon">📄</span>
+                  <span class="drop-zone-text">Drag &amp; drop Aadhaar Card here, or click to browse</span>
+                </div>
+                <div class="file-name-display" id="file-name-aadhaar"></div>
+              </div>
             </div>
 
-            <div class="file-row">
+            <div class="file-drop-row">
               <div class="file-row-info">
-                <strong>2. PPT (Pitch Deck)<span class="req">*</span></strong>
+                <strong>2. PPT / Pitch Deck<span class="req">*</span></strong>
                 <span>Accepted: PPT, PPTX, PDF</span>
               </div>
-              <input type="file" id="doc-ppt" accept=".ppt,.pptx,.pdf" required>
+              <div class="file-drop-zone" id="drop-ppt" data-id="doc-ppt" data-accept=".ppt,.pptx,.pdf">
+                <input type="file" id="doc-ppt" accept=".ppt,.pptx,.pdf" class="file-input-hidden" required>
+                <div class="drop-zone-content">
+                  <span class="drop-zone-icon">📊</span>
+                  <span class="drop-zone-text">Drag &amp; drop Pitch Deck here, or click to browse</span>
+                </div>
+                <div class="file-name-display" id="file-name-ppt"></div>
+              </div>
             </div>
 
-            <div class="file-row">
+            <div class="file-drop-row">
               <div class="file-row-info">
                 <strong>3. Prototype Model<span class="req">*</span></strong>
                 <span>Accepted: JPG, PNG, PDF, MP4, MOV, WebM</span>
               </div>
-              <input type="file" id="doc-prototype" accept=".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm" required>
+              <div class="file-drop-zone" id="drop-prototype" data-id="doc-prototype" data-accept=".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm">
+                <input type="file" id="doc-prototype" accept=".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm" class="file-input-hidden" required>
+                <div class="drop-zone-content">
+                  <span class="drop-zone-icon">🖼️</span>
+                  <span class="drop-zone-text">Drag &amp; drop Prototype Model here, or click to browse</span>
+                </div>
+                <div class="file-name-display" id="file-name-prototype"></div>
+              </div>
             </div>
 
-            <div class="file-row">
+            <div class="file-drop-row">
               <div class="file-row-info">
                 <strong>4. Testing Report<span class="req">*</span></strong>
                 <span>Accepted: PDF, DOC, DOCX, JPG, PNG</span>
               </div>
-              <input type="file" id="doc-testing" accept=".pdf,.doc,.docx,.jpg,.png" required>
+              <div class="file-drop-zone" id="drop-testing" data-id="doc-testing" data-accept=".pdf,.doc,.docx,.jpg,.png">
+                <input type="file" id="doc-testing" accept=".pdf,.doc,.docx,.jpg,.png" class="file-input-hidden" required>
+                <div class="drop-zone-content">
+                  <span class="drop-zone-icon">🧪</span>
+                  <span class="drop-zone-text">Drag &amp; drop Testing Report here, or click to browse</span>
+                </div>
+                <div class="file-name-display" id="file-name-testing"></div>
+              </div>
             </div>
 
-            <div class="file-row">
+            <div class="file-drop-row">
               <div class="file-row-info">
                 <strong>5. MSME Registration Certificate<span class="req">*</span></strong>
                 <span>Accepted: PDF, JPG, PNG</span>
               </div>
-              <input type="file" id="doc-msme" accept=".pdf,.jpg,.jpeg,.png" required>
+              <div class="file-drop-zone" id="drop-msme" data-id="doc-msme" data-accept=".pdf,.jpg,.jpeg,.png">
+                <input type="file" id="doc-msme" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" required>
+                <div class="drop-zone-content">
+                  <span class="drop-zone-icon">📋</span>
+                  <span class="drop-zone-text">Drag &amp; drop MSME Certificate here, or click to browse</span>
+                </div>
+                <div class="file-name-display" id="file-name-msme"></div>
+              </div>
             </div>
 
             <div id="review-summary"></div>
@@ -376,7 +378,6 @@
               <button type="button" id="save-draft-btn" class="btn btn-ghost">Save draft</button>
             </div>
             <div class="wizard-nav-group-end">
-              <button type="button" id="back-to-status-btn" class="btn btn-ghost hidden">My applications</button>
               <button type="button" id="next-step-btn" class="btn btn-dark">Continue</button>
               <button type="submit" id="submit-app-btn" class="btn btn-primary hidden">Submit IVP Application</button>
             </div>
@@ -384,6 +385,7 @@
         </form>
       </div>
     </section>
+
   </main>
 
   <footer class="site-footer">
