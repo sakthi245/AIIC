@@ -43,11 +43,7 @@ Admin Queue
       ↓
 100-Mark Rubric Scoring
       ↓
-┌──────────┬──────────┐
-Pass (≥50)  Fail (<50)
-      ↓             ↓
-Approved   Evaluated
-(by Admin)   (not approved)
+Rubric scoring for ranking only — no pass/fail threshold
 ```
 
 ## AI Content Validation
