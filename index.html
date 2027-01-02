@@ -71,19 +71,19 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="login-name">Student / Team Leader Name<span class="req">*</span></label>
-            <input type="text" id="login-name" placeholder="Full name" required>
+            <input type="text" id="login-name" placeholder="Full name" required maxlength="100">
           </div>
           <div class="form-group">
             <label for="login-institution">Institution Name<span class="req">*</span></label>
-            <input type="text" id="login-institution" placeholder="College or institution name" required>
+            <input type="text" id="login-institution" placeholder="College or institution name" required maxlength="200">
           </div>
           <div class="form-group">
             <label for="login-email">Email Address<span class="req">*</span></label>
-            <input type="email" id="login-email" placeholder="you@college.edu" required>
+            <input type="email" id="login-email" placeholder="you@college.edu" required maxlength="255">
           </div>
           <div class="form-group">
             <label for="login-phone">Contact Number<span class="req">*</span></label>
-            <input type="tel" id="login-phone" placeholder="+91 98765 43210" required>
+            <input type="tel" id="login-phone" placeholder="+91 98765 43210" required maxlength="20">
           </div>
         </div>
         <button type="submit" id="send-otp-btn" class="btn btn-dark btn-block">Send OTP Code</button>
@@ -140,19 +140,19 @@
               <div class="form-group">
                 <label for="app-mentor">Name of the Mentor<span class="req">*</span></label>
                 <select id="app-mentor" required>
-                  <option value="">Select appropriate mentor</option>
-                  <option value="Dr. Rajesh (Tech &amp; AI)">Dr. Rajesh (Tech &amp; AI)</option>
-                  <option value="Ms. Priya (Agri &amp; Biotech)">Ms. Priya (Agri &amp; Biotech)</option>
-                  <option value="Mr. Karthik (Hardware &amp; IoT)">Mr. Karthik (Hardware &amp; IoT)</option>
-                </select>
+                    <option value="">Select appropriate mentor</option>
+                    <option value="Dr. Rajesh">Dr. Rajesh (Tech & AI)</option>
+                    <option value="Ms. Priya">Ms. Priya (Agri & Biotech)</option>
+                    <option value="Mr. Karthik">Mr. Karthik (Hardware & IoT)</option>
+                  </select>
               </div>
               <div class="form-group">
                 <label for="app-title">Project Title<span class="req">*</span></label>
-                <input type="text" id="app-title" placeholder="Concise project title" required>
+                <input type="text" id="app-title" placeholder="Concise project title" required maxlength="200">
               </div>
               <div class="form-group">
                 <label for="app-product">Name of the Product<span class="req">*</span></label>
-                <input type="text" id="app-product" placeholder="Product or prototype name" required>
+                <input type="text" id="app-product" placeholder="Product or prototype name" required maxlength="100">
               </div>
               <div class="form-group">
                 <label for="app-voucher">Innovation Voucher<span class="req">*</span></label>
@@ -168,11 +168,11 @@
               </div>
               <div class="form-group">
                 <label for="app-sector">Sector<span class="req">*</span></label>
-                <input type="text" id="app-sector" placeholder="e.g., HealthTech, AgriTech, EdTech" required>
+                <input type="text" id="app-sector" placeholder="e.g., HealthTech, AgriTech, EdTech" required maxlength="100">
               </div>
               <div class="form-group">
                 <label for="app-subsector">Sub Sector<span class="req">*</span></label>
-                <input type="text" id="app-subsector" placeholder="e.g., Wearable Devices, Precision Farming" required>
+                <input type="text" id="app-subsector" placeholder="e.g., Wearable Devices, Precision Farming" required maxlength="100">
               </div>
             </div>
 
@@ -193,51 +193,51 @@
 
             <div class="form-group">
               <label for="app-problem">Problem Statement<span class="req">*</span></label>
-              <textarea id="app-problem" rows="3" placeholder="Clearly state the problem being addressed..." required></textarea>
+              <textarea id="app-problem" rows="3" placeholder="Clearly state the problem being addressed..." required maxlength="2000"></textarea>
             </div>
 
             <div class="form-group">
               <label for="app-solution">Solution Proposed<span class="req">*</span></label>
-              <textarea id="app-solution" rows="3" placeholder="Describe your proposed solution..." required></textarea>
+              <textarea id="app-solution" rows="3" placeholder="Describe your proposed solution..." required maxlength="2000"></textarea>
             </div>
 
             <div class="form-group">
               <label for="app-description">Detailed Description of the Product and Services<span class="req">*</span></label>
-              <textarea id="app-description" rows="4" placeholder="Explain how your product works, key specifications, and intended users..." required></textarea>
+              <textarea id="app-description" rows="4" placeholder="Explain how your product works, key specifications, and intended users..." required maxlength="3000"></textarea>
             </div>
 
             <div class="form-grid">
               <div class="form-group">
                 <label for="app-scope">Scope of the Project<span class="req">*</span></label>
-                <textarea id="app-scope" rows="2" required></textarea>
+                <textarea id="app-scope" rows="2" required maxlength="1000"></textarea>
               </div>
               <div class="form-group">
                 <label for="app-need">Need of this Project<span class="req">*</span></label>
-                <textarea id="app-need" rows="2" required></textarea>
+                <textarea id="app-need" rows="2" required maxlength="1000"></textarea>
               </div>
               <div class="form-group">
                 <label for="app-advantage">Competitive and Technical Advantage<span class="req">*</span></label>
-                <textarea id="app-advantage" rows="2" required></textarea>
+                <textarea id="app-advantage" rows="2" required maxlength="1000"></textarea>
               </div>
               <div class="form-group">
                 <label for="app-impact">Social and Environmental Impact<span class="req">*</span></label>
-                <textarea id="app-impact" rows="2" required></textarea>
+                <textarea id="app-impact" rows="2" required maxlength="1000"></textarea>
               </div>
             </div>
 
             <div class="form-group">
               <label for="app-collaboration">Collaboration with another Companies / Organization</label>
-              <input type="text" id="app-collaboration" placeholder="Partner name or 'None'">
+              <input type="text" id="app-collaboration" placeholder="Partner name or 'None'" maxlength="200">
             </div>
 
             <div class="form-grid">
               <div class="form-group">
                 <label for="app-benefits">Tangible Benefits Expected on the Idea<span class="req">*</span></label>
-                <textarea id="app-benefits" rows="2" required></textarea>
+                <textarea id="app-benefits" rows="2" required maxlength="1000"></textarea>
               </div>
               <div class="form-group">
                 <label for="app-price-adv">Price Advantage to Customers<span class="req">*</span></label>
-                <textarea id="app-price-adv" rows="2" required></textarea>
+                <textarea id="app-price-adv" rows="2" required maxlength="1000"></textarea>
               </div>
             </div>
           </div>
@@ -263,27 +263,27 @@
                 <tbody>
                   <tr>
                     <td>R&amp;D, Design Studies / Outsourcing Charges, Consultancy, Engineering Design Work</td>
-                    <td><input type="text" id="ms-rd" placeholder="Cost / details"></td>
+                    <td><input type="text" id="ms-rd" placeholder="Cost / details" maxlength="100"></td>
                   </tr>
                   <tr>
                     <td>Raw materials / Consumables / Spares</td>
-                    <td><input type="text" id="ms-raw" placeholder="Cost / details"></td>
+                    <td><input type="text" id="ms-raw" placeholder="Cost / details" maxlength="100"></td>
                   </tr>
                   <tr>
                     <td>Fabrication / Manufacturing charges for PoC &amp; Prototype Development</td>
-                    <td><input type="text" id="ms-fab" placeholder="Cost / details"></td>
+                    <td><input type="text" id="ms-fab" placeholder="Cost / details" maxlength="100"></td>
                   </tr>
                   <tr>
                     <td>Intellectual Property Rights / Patent Filing</td>
-                    <td><input type="text" id="ms-ipr" placeholder="Cost / details"></td>
+                    <td><input type="text" id="ms-ipr" placeholder="Cost / details" maxlength="100"></td>
                   </tr>
                   <tr>
                     <td>Market Research / Testing and Validation / Laboratory Verification / Certification</td>
-                    <td><input type="text" id="ms-market" placeholder="Cost / details"></td>
+                    <td><input type="text" id="ms-market" placeholder="Cost / details" maxlength="100"></td>
                   </tr>
                   <tr>
                     <td>Feasibility Studies / Material Studies / Commercialisation Support Services / Consulting / Market Entry Support</td>
-                    <td><input type="text" id="ms-feasibility" placeholder="Cost / details"></td>
+                    <td><input type="text" id="ms-feasibility" placeholder="Cost / details" maxlength="100"></td>
                   </tr>
                 </tbody>
               </table>
