@@ -11,7 +11,7 @@
 
 The backend lives at:
 ```
-/home/sakthi245/Downloads/IVP_Portal/aiic-ivp-portal/backend/
+./backend/
 ```
 
 ## 2. Install PostgreSQL (Ubuntu/Debian)
@@ -31,7 +31,7 @@ sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE aiic_ivp TO postgres;
 ## 3. Initialize Database Schema
 
 ```bash
-cd /home/sakthi245/Downloads/IVP_Portal/aiic-ivp-portal/backend
+cd backend
 psql -U postgres -d aiic_ivp -f setup.sql
 ```
 
@@ -55,7 +55,7 @@ Set at minimum:
 ## 5. Install Python Dependencies
 
 ```bash
-cd /home/sakthi245/Downloads/IVP_Portal/aiic-ivp-portal/backend
+cd backend
 python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
@@ -108,7 +108,7 @@ The backend attempts to load `nakas/gpttrace-ettin150-text-v5e` via Hugging Face
 
 If you prefer the local repo approach:
 ```bash
-cd /home/sakthi245/Downloads/IVP_Portal/aiic-ivp-portal/backend
+cd backend
 git clone https://github.com/houtini-ai/ai-detect.git models/ai-detect
 ```
 Then wire the repo's `predict` function into `app/ai_detector.py` `_load_local_repo()`.
@@ -117,7 +117,7 @@ Then wire the repo's `predict` function into `app/ai_detector.py` `_load_local_r
 
 Uploaded documents are stored under:
 ```
-/home/sakthi245/Downloads/IVP_Portal/aiic-ivp-portal/backend/uploads/{app_id}/{field_name}/
+./backend/uploads/{app_id}/{field_name}/
 ```
 
 ## 9. Email (Brevo)
