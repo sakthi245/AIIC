@@ -1,4 +1,6 @@
-/* Mentor workspace logic: dedicated login, assigned queue, <15% AI check placeholder, approve/return */
+/* Mentor workspace logic: dedicated login, assigned queue, <15% AI check placeholder, approve/return
+ * Phase 2: All data operations go through the FastAPI backend via IVPStore API client.
+ */
 
 (() => {
   let activeFilter = 'all';
@@ -8,76 +10,77 @@
   const dashView = document.getElementById('mentor-dashboard-view');
   const logoutBtn = document.getElementById('mentor-logout-btn');
 
-  function init() {
+  async function init() {
     IVPStore.initLampToggle();
     IVPStore.updateBadge();
     document.getElementById('mentor-login-form').addEventListener('submit', handleLogin);
     logoutBtn.addEventListener('click', handleLogout);
-    document.getElementById('mentor-reset-btn').addEventListener('click', () => {
+    document.getElementById('mentor-reset-btn').addEventListener('click', async () => {
       if (confirm('Reset all preview applications and notification logs to default?')) {
-        IVPStore.resetDemo();
-        IVPStore.updateBadge();
-        render();
-        IVPStore.showToast('Preview data reset.', 'warn');
+        IVPStore.showToast('Reset not available in backend mode. Data persists on server.', 'info');
       }
     });
 
     document.querySelectorAll('#mentor-filters .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll('#mentor-filters .chip').forEach(c => { c.classList.toggle('active', c === btn); c.setAttribute('aria-pressed', String(c === btn)); });
-        renderList();
+        document.querySelectorAll('#mentor-filters .chip').forEach(c => {
+          c.classList.toggle('active', c === btn);
+          c.setAttribute('aria-pressed', String(c === btn));
+        });
+        await renderList();
       });
     });
 
-    if (mentor) enterDashboard(mentor);
+    if (mentor) await enterDashboard(mentor);
   }
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('mentor-email').value.trim().toLowerCase();
     const pass = document.getElementById('mentor-pass').value;
 
-    const found = IVPStore.MENTORS.find(m => m.email === email && m.pass === pass);
-    if (!found) {
-      IVPStore.showToast('Invalid mentor email or password.', 'fail');
-      return;
+    try {
+      const data = await IVPStore.mentorLogin({ email, password: pass });
+      mentor = { token: data.access_token, name: data.name, email: data.email };
+      IVPStore.setMentorSession(mentor);
+      await enterDashboard(mentor);
+      IVPStore.showToast(`Signed in as ${IVPStore.escapeHtml(data.name)}.`, 'pass');
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Invalid mentor email or password.', 'fail');
     }
-
-    mentor = found;
-    IVPStore.setMentorSession(found);
-    enterDashboard(found);
-    IVPStore.showToast(`Signed in as ${IVPStore.escapeHtml(found.name)}.`, 'pass');
   }
 
-  function enterDashboard(m) {
+  async function enterDashboard(m) {
     loginView.classList.add('hidden');
     dashView.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
     document.getElementById('mentor-welcome').textContent = `Signed in as ${m.name} (${m.email})`;
-    render();
+    await render();
   }
 
   function handleLogout() {
     mentor = null;
     IVPStore.setMentorSession(null);
+    IVPStore.setToken(null);
     dashView.classList.add('hidden');
     loginView.classList.remove('hidden');
     logoutBtn.classList.add('hidden');
   }
 
-  function getAssignedApps() {
+  async function getAssignedApps() {
     if (!mentor) return [];
-    return IVPStore.getApps().filter(a => a.mentor === mentor.name);
+    const apps = await IVPStore.getApps('mentor');
+    return apps.filter(a => a.mentor === mentor.name);
   }
 
-  function render() {
-    renderStats();
-    renderList();
+  async function render() {
+    await renderStats();
+    await renderList();
   }
 
-  function renderStats() {
-    const apps = getAssignedApps();
+  async function renderStats() {
+    const apps = await getAssignedApps();
     const pending = apps.filter(a => a.status === 'Pending Mentor Review').length;
     const verified = apps.filter(a => a.status === 'Mentor Verified' || a.status === 'Evaluated by Admin').length;
     const returned = apps.filter(a => a.status === 'Returned (High AI)' || a.status === 'Returned by Mentor').length;
@@ -90,9 +93,9 @@
     `;
   }
 
-  function renderList() {
+  async function renderList() {
     const container = document.getElementById('mentor-apps-list');
-    let apps = getAssignedApps();
+    let apps = await getAssignedApps();
 
     if (activeFilter === 'pending') apps = apps.filter(a => a.status === 'Pending Mentor Review');
     if (activeFilter === 'verified') apps = apps.filter(a => a.status === 'Mentor Verified' || a.status === 'Evaluated by Admin');
@@ -104,10 +107,10 @@
     }
 
     container.innerHTML = apps.map(app => {
-      const hasAi = typeof app.aiPercentage === 'number';
-      const aiPassed = hasAi && app.aiPercentage < IVPStore.AI_THRESHOLD;
+      const hasAi = typeof app.ai_percentage === 'number';
+      const aiPassed = hasAi && app.ai_percentage < IVPStore.AI_THRESHOLD;
       const aiBadge = hasAi
-        ? `<span class="badge ${aiPassed ? 'badge-pass' : 'badge-fail'} tabular">${app.aiPercentage}% AI ${aiPassed ? '· Pass (< 15%)' : '· Flagged (≥ 15%)'}</span>`
+        ? `<span class="badge ${aiPassed ? 'badge-pass' : 'badge-fail'} tabular">${app.ai_percentage}% AI ${aiPassed ? '· Pass (< 15%)' : '· Flagged (≥ 15%)'}</span>`
         : `<span class="badge badge-neutral">Awaiting LLM check</span>`;
 
       const canAct = app.status === 'Pending Mentor Review';
@@ -122,14 +125,14 @@
                 <span>${IVPStore.escapeHtml(app.name)} (${IVPStore.escapeHtml(app.institution)})</span>
                 <span>${IVPStore.getVoucherLabel(app.voucher)}</span>
                 <span>${IVPStore.escapeHtml(app.sector)}</span>
-                <span class="tabular">${IVPStore.formatINR(app.totalCost)}</span>
+                <span class="tabular">${IVPStore.formatINR(app.total_cost)}</span>
               </div>
             </div>
             <span class="badge ${IVPStore.badgeClassFor(app.status)}">${IVPStore.escapeHtml(app.status)}</span>
           </div>
 
           <div class="ai-slot">
-            <div><strong>AI Originality Check:</strong> ${IVPStore.escapeHtml(app.aiVerifiedAt || 'Placeholder — ready for LLM integration')}</div>
+            <div><strong>AI Originality Check:</strong> ${IVPStore.escapeHtml(app.ai_verified_at || 'Placeholder — ready for LLM integration')}</div>
             ${aiBadge}
           </div>
 
@@ -141,8 +144,8 @@
             <div class="review-panel">
               <div class="form-grid">
                 <div class="form-group form-group-tight">
-                  <label>Simulated AI % (placeholder until LLM connects)</label>
-                  <input type="number" class="tabular" id="ai-input-${app.id}" min="0" max="100" value="${hasAi ? app.aiPercentage : 10}">
+                  <label>AI Content % (0-100)</label>
+                  <input type="number" class="tabular" id="ai-input-${app.id}" min="0" max="100" value="${hasAi ? app.ai_percentage : 10}">
                 </div>
                 <div class="form-group form-group-tight">
                   <label>Mentor Digital Signature</label>
@@ -164,8 +167,8 @@
           ` : `
             <div class="card-actions">
               <span class="signed-by">
-                <strong>Signed by:</strong> ${IVPStore.escapeHtml(app.mentorSignature || '—')}
-                ${app.mentorNotes ? ` · ${IVPStore.escapeHtml(app.mentorNotes)}` : ''}
+                <strong>Signed by:</strong> ${IVPStore.escapeHtml(app.mentor_signature || '—')}
+                ${app.mentor_notes ? ` · ${IVPStore.escapeHtml(app.mentor_notes)}` : ''}
               </span>
               <button type="button" class="btn btn-secondary btn-sm" onclick="window.__viewMentorApp('${app.id}')">Inspect full proposal</button>
             </div>
@@ -175,15 +178,15 @@
     }).join('');
   }
 
-  window.__viewMentorApp = function (appId) {
-    const app = IVPStore.getApps().find(a => a.id === appId);
+  window.__viewMentorApp = async function (appId) {
+    const app = await IVPStore.getApplication(appId);
     if (!app) return;
     document.getElementById('detail-modal-title').textContent = `${app.title} (${app.id})`;
     document.getElementById('detail-modal-body').innerHTML = IVPStore.renderDetailBody(app);
     document.getElementById('detail-modal').classList.remove('hidden');
   };
 
-  window.__approveApp = function (appId) {
+  window.__approveApp = async function (appId) {
     const aiVal = parseInt(document.getElementById(`ai-input-${appId}`).value, 10);
     const sign = document.getElementById(`sign-input-${appId}`).value.trim();
     const note = document.getElementById(`note-input-${appId}`).value.trim();
@@ -193,68 +196,27 @@
       return;
     }
 
-    const apps = IVPStore.getApps();
-    const app = apps.find(a => a.id === appId);
-    if (!app) return;
-
-    app.aiPercentage = aiVal;
-
-    if (aiVal >= IVPStore.AI_THRESHOLD) {
-      app.status = 'Returned (High AI)';
-      app.aiVerifiedAt = `Flagged by placeholder check (>= ${IVPStore.AI_THRESHOLD}%)`;
-      app.mentorSignature = 'Returned automatically — exceeds 15% AI limit';
-      app.mentorNotes = note || `AI content measured ${aiVal}% (must be strictly under ${IVPStore.AI_THRESHOLD}%). Please revise and resubmit.`;
-      IVPStore.saveApps(apps);
-      IVPStore.logEmail(
-        app.email,
-        `${app.id} Returned — AI Content (${aiVal}%)`,
-        app.mentorNotes,
-        'fail'
-      );
-      render();
-      return;
+    try {
+      await IVPStore.mentorApprove(appId, sign, note);
+      IVPStore.showToast('Application approved and forwarded to Admin.', 'pass');
+      await render();
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Approval failed. Please try again.', 'fail');
+      console.error('Approve error:', err);
     }
-
-    if (!sign) {
-      IVPStore.showToast('Enter your signature before approving.', 'warn');
-      return;
-    }
-
-    app.status = 'Mentor Verified';
-    app.aiVerifiedAt = `Passed placeholder check (< ${IVPStore.AI_THRESHOLD}%)`;
-    app.mentorSignature = sign;
-    app.mentorNotes = note || 'Approved by mentor and forwarded for Admin evaluation.';
-    IVPStore.saveApps(apps);
-
-    IVPStore.logEmail(
-      app.email,
-      `${app.id} Approved by Mentor`,
-      `"${app.title}" passed screening (${aiVal}% AI) and was approved by ${sign}. Forwarded to Admin for scoring.`,
-      'pass'
-    );
-    IVPStore.logEmail(
-      IVPStore.ADMIN.email,
-      `Ready for Scoring: ${app.id}`,
-      `"${app.title}" has been approved by ${sign} (${aiVal}% AI) and is ready for evaluation marks.`,
-      'info'
-    );
-
-    render();
   };
 
-  window.__returnApp = function (appId) {
+  window.__returnApp = async function (appId) {
     const note = document.getElementById(`note-input-${appId}`).value.trim() || 'Returned by mentor for additional clarity and revision.';
-    const apps = IVPStore.getApps();
-    const app = apps.find(a => a.id === appId);
-    if (!app) return;
 
-    app.status = 'Returned by Mentor';
-    app.mentorSignature = mentor.name;
-    app.mentorNotes = note;
-    IVPStore.saveApps(apps);
-
-    IVPStore.logEmail(app.email, `${app.id} Returned for Revision`, note, 'warn');
-    render();
+    try {
+      await IVPStore.mentorReturn(appId, note);
+      IVPStore.showToast('Application returned for revision.', 'warn');
+      await render();
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Return failed. Please try again.', 'fail');
+      console.error('Return error:', err);
+    }
   };
 
   init();

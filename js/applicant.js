@@ -1,12 +1,14 @@
-/* Applicant-only portal logic: Unified registration + OTP on one page, 5-step wizard, drag-drop docs, personal status tracker */
+/* Applicant-only portal logic: Unified registration + OTP on one page, 5-step wizard, drag-drop docs, personal status tracker
+ * Phase 2: All data operations go through the FastAPI backend via IVPStore API client.
+ */
 
 (() => {
   const TOTAL_STEPS = 5;
   let currentStep = 1;
-  let generatedOTP = null;
   let pendingUser = null;
   let currentUser = IVPStore.getApplicantSession();
   let editingAppId = null;
+  let myAppsCache = [];
 
   const authView = document.getElementById('auth-view');
   const statusView = document.getElementById('status-view');
@@ -22,7 +24,7 @@
     'ms-rd', 'ms-raw', 'ms-fab', 'ms-ipr', 'ms-market', 'ms-feasibility'
   ];
 
-  function init() {
+  async function init() {
     try { IVPStore.initLampToggle(); } catch (e) { console.warn('Lamp toggle init failed:', e); }
 
     const authForm = document.getElementById('auth-form');
@@ -35,9 +37,9 @@
     if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 
     document.querySelectorAll('.step-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const target = Number(btn.dataset.step);
-        if (target <= currentStep || validateStep(currentStep, true)) {
+        if (target <= currentStep || await validateStep(currentStep, true)) {
           goToStep(target);
         }
       });
@@ -56,13 +58,13 @@
     setupDragDrop('doc-msme', 'drop-msme');
 
     if (currentUser) {
-      enterPortal(currentUser);
+      await enterPortal(currentUser);
     }
   }
 
   /* ---------- Unified Registration + OTP ---------- */
 
-  function handleAuth(e) {
+  async function handleAuth(e) {
     e.preventDefault();
 
     try {
@@ -90,30 +92,22 @@
         return;
       }
 
-      const users = IVPStore.getUsers();
-      const existing = users.find(u => u.email === email && u.phone === phone);
-
-      if (existing) {
-        currentUser = existing;
-        IVPStore.setApplicantSession(existing);
-        enterPortal(existing);
-        IVPStore.showToast(`Welcome back, ${IVPStore.escapeHtml(existing.name)}.`, 'pass');
-        return;
+      // Register user via backend (ignores "already registered" error)
+      try {
+        await IVPStore.applicantRegister({ name, institution, email, phone });
+      } catch (err) {
+        if (!err.message || !err.message.includes('already registered')) {
+          throw err;
+        }
       }
 
+      // Store pending user data
       pendingUser = { name, institution, phone, email };
-      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-
-      if (otpMessageEl) {
-        otpMessageEl.innerHTML =
-          `Verification code sent to <strong>${IVPStore.escapeHtml(email)}</strong>: ` +
-          `<strong class="tabular otp-code-display">${generatedOTP}</strong>` +
-          `<br><small class="otp-code-hint">Enter this 6-digit code below to verify.</small>`;
-        otpMessageEl.className = 'notice notice-accent';
-      }
 
       if (otpAreaEl) {
         otpAreaEl.classList.remove('hidden');
+        otpAreaEl.style.display = 'block';
+        otpAreaEl.style.visibility = 'visible';
       }
 
       if (otpCodeEl) {
@@ -124,14 +118,14 @@
       const prevError = document.getElementById('otp-error');
       if (prevError) prevError.remove();
 
-      IVPStore.showToast('Verification code generated. Enter the code shown above.', 'info');
+      IVPStore.showToast('OTP sent to ' + email + '. Enter the code from your email.', 'info');
     } catch (err) {
-      IVPStore.showToast('Something went wrong. Please refresh and try again.', 'fail');
-      console.error('OTP generation error:', err);
+      IVPStore.showToast(err.message || 'Something went wrong. Please refresh and try again.', 'fail');
+      console.error('Registration error:', err);
     }
   }
 
-  function handleOtpVerify(e) {
+  async function handleOtpVerify(e) {
     e.preventDefault();
 
     try {
@@ -144,13 +138,8 @@
         errorEl.textContent = '';
       }
 
-      if (!generatedOTP) {
-        IVPStore.showToast('No verification code was generated. Please click Send OTP Code again.', 'fail');
-        return;
-      }
-
       if (!code) {
-        IVPStore.showToast('Please enter the 6-digit verification code shown above.', 'fail');
+        IVPStore.showToast('Please enter the 6-digit verification code.', 'fail');
         if (otpCodeEl) otpCodeEl.focus();
         return;
       }
@@ -161,38 +150,38 @@
         return;
       }
 
-      if (code !== generatedOTP) {
-        if (errorEl) {
-          errorEl.textContent = 'Incorrect verification code. Please check the code shown above and try again.';
-          errorEl.classList.remove('hidden');
-        }
-        IVPStore.showToast('Incorrect code. Please try again.', 'fail');
-        if (otpCodeEl) otpCodeEl.focus();
-        return;
-      }
+      // Verify OTP via backend API
+      const data = await IVPStore.applicantVerifyOTP({ email: pendingUser.email, code });
 
-      const users = IVPStore.getUsers();
-      users.push(pendingUser);
-      IVPStore.saveUsers(users);
-
-      currentUser = pendingUser;
+      currentUser = {
+        token: data.access_token,
+        name: data.name,
+        institution: pendingUser.institution,
+        phone: pendingUser.phone,
+        email: pendingUser.email,
+      };
       IVPStore.setApplicantSession(currentUser);
       pendingUser = null;
-      generatedOTP = null;
-
-      enterPortal(currentUser);
-      IVPStore.showToast('Account verified. Ready to complete your IVP application.', 'pass');
+      IVPStore.showToast('Signed in successfully.', 'pass');
+      await enterPortal(currentUser);
     } catch (err) {
-      IVPStore.showToast('Something went wrong during verification.', 'fail');
+      const errorEl = document.getElementById('otp-error');
+      if (errorEl) {
+        errorEl.textContent = err.message || 'Verification failed. Please try again.';
+        errorEl.classList.remove('hidden');
+      }
+      IVPStore.showToast(err.message || 'Verification failed. Please try again.', 'fail');
       console.error('OTP verify error:', err);
     }
   }
 
-  function enterPortal(user) {
+  async function enterPortal(user) {
     if (authView) authView.classList.add('hidden');
     if (logoutBtn) logoutBtn.classList.remove('hidden');
 
-    const myApps = getMyApps();
+    myAppsCache = await IVPStore.getApps('applicant');
+    const myApps = myAppsCache.filter(a => a.email.toLowerCase() === user.email.toLowerCase());
+
     if (myApps.length > 0) {
       showStatusView();
     } else {
@@ -202,7 +191,8 @@
 
   function handleLogout() {
     currentUser = null;
-    IVPStore.setApplicantSession(null);
+    myAppsCache = [];
+    IVPStore.applicantLogout();
 
     if (authView) authView.classList.remove('hidden');
     if (statusView) statusView.classList.add('hidden');
@@ -220,18 +210,19 @@
 
   /* ---------- Application views ---------- */
 
-  function getMyApps() {
+  async function getMyApps() {
     if (!currentUser) return [];
-    return IVPStore.getApps().filter(a => a.email.toLowerCase() === currentUser.email.toLowerCase());
+    const apps = await IVPStore.getApps('applicant');
+    return apps.filter(a => a.email.toLowerCase() === currentUser.email.toLowerCase());
   }
 
-  function showStatusView() {
+  async function showStatusView() {
     if (wizardView) wizardView.classList.add('hidden');
     if (statusView) statusView.classList.remove('hidden');
-    renderMyApps();
+    await renderMyApps();
   }
 
-  function openWizard() {
+  async function openWizard() {
     editingAppId = null;
     const submitBtnEl = document.getElementById('submit-app-btn');
     if (submitBtnEl) submitBtnEl.textContent = 'Submit IVP Application';
@@ -240,7 +231,7 @@
     if (wizardView) wizardView.classList.remove('hidden');
 
     const backBtn = document.getElementById('back-to-status-btn');
-    if (backBtn) backBtn.classList.toggle('hidden', getMyApps().length === 0);
+    if (backBtn) backBtn.classList.toggle('hidden', (await getMyApps()).length === 0);
 
     loadDraft();
     goToStep(1);
@@ -256,8 +247,8 @@
     document.querySelectorAll('.file-existing').forEach(el => el.remove());
   }
 
-  window.__editApp = function (appId) {
-    const app = IVPStore.getApps().find(a => a.id === appId);
+  window.__editApp = async function (appId) {
+    const app = await IVPStore.getApplication(appId);
     if (!app) return;
     editingAppId = appId;
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
@@ -269,7 +260,7 @@
     set('app-voucher', app.voucher);
     set('app-sector', app.sector);
     set('app-subsector', app.subsector);
-    set('app-invention-type', app.inventionType);
+    set('app-invention-type', app.invention_type);
     set('app-problem', app.problem);
     set('app-solution', app.solution);
     set('app-description', app.description);
@@ -279,8 +270,8 @@
     set('app-impact', app.impact);
     set('app-collaboration', app.collaboration);
     set('app-benefits', app.benefits);
-    set('app-price-adv', app.priceAdv);
-    set('app-total-cost', app.totalCost);
+    set('app-price-adv', app.price_advantage);
+    set('app-total-cost', app.total_cost);
     IVPStore.MILESTONE_LABELS.forEach(m => set(m.id, app.milestones && app.milestones[m.id]));
 
     const docMap = { 'doc-aadhaar': app.documents?.aadhaar, 'doc-ppt': app.documents?.ppt, 'doc-prototype': app.documents?.prototype, 'doc-testing': app.documents?.testing, 'doc-msme': app.documents?.msme };
@@ -302,9 +293,9 @@
     IVPStore.showToast('Returned application reopened. Revise the flagged sections, then resubmit.', 'warn');
   };
 
-  function renderMyApps() {
+  async function renderMyApps() {
     const container = document.getElementById('applicant-apps-list');
-    const apps = getMyApps();
+    const apps = await getMyApps();
 
     if (!container) return;
 
@@ -317,7 +308,7 @@
       const flagged = app.status === 'Returned (High AI)' || app.status === 'Returned by Mentor';
       const mentorDone = app.status === 'Mentor Verified' || app.status === 'Evaluated by Admin';
       const evalDone = app.status === 'Evaluated by Admin';
-      const aiPassed = typeof app.aiPercentage === 'number' && app.aiPercentage < IVPStore.AI_THRESHOLD;
+      const aiPassed = typeof app.ai_percentage === 'number' && app.ai_percentage < IVPStore.AI_THRESHOLD;
 
       return `
         <div class="app-card card-gap">
@@ -328,7 +319,7 @@
                 <span class="tabular">${IVPStore.escapeHtml(app.id)}</span>
                 <span>${IVPStore.escapeHtml(app.voucher)}</span>
                 <span>Mentor: ${IVPStore.escapeHtml(app.mentor)}</span>
-                <span class="tabular">${IVPStore.formatINR(app.totalCost)}</span>
+                <span class="tabular">${IVPStore.formatINR(app.total_cost)}</span>
               </div>
             </div>
             <span class="badge ${IVPStore.badgeClassFor(app.status)}">${IVPStore.escapeHtml(app.status)}</span>
@@ -341,7 +332,7 @@
             </div>
             <div class="tl-step ${flagged && !aiPassed ? 'flagged' : aiPassed ? 'done' : 'current'}">
               <strong>2. AI Check</strong>
-              <span>${typeof app.aiPercentage === 'number' ? `${app.aiPercentage}% (< ${IVPStore.AI_THRESHOLD}% limit)` : 'Queued (< 15% limit)'}</span>
+              <span>${typeof app.ai_percentage === 'number' ? `${app.ai_percentage}% (< ${IVPStore.AI_THRESHOLD}% limit)` : 'Queued (< 15% limit)'}</span>
             </div>
             <div class="tl-step ${mentorDone ? 'done' : flagged && aiPassed ? 'flagged' : aiPassed ? 'current' : ''}">
               <strong>3. Mentor Review</strong>
@@ -353,18 +344,19 @@
             </div>
           </div>
 
-          ${app.mentorNotes ? `<div class="notice notice-gap ${flagged ? 'notice-fail' : ''}"><strong>Mentor feedback:</strong> ${IVPStore.escapeHtml(app.mentorNotes)}</div>` : ''}
+          ${app.mentor_notes ? `<div class="notice notice-gap ${flagged ? 'notice-fail' : ''}"><strong>Mentor feedback:</strong> ${IVPStore.escapeHtml(app.mentor_notes)}</div>` : ''}
 
           <div class="ai-slot">
-            <div><strong>AI Originality Check:</strong> ${IVPStore.escapeHtml(app.aiVerifiedAt || 'Awaiting verification')}</div>
-            ${typeof app.aiPercentage === 'number'
-              ? `<span class="badge ${app.aiPercentage < IVPStore.AI_THRESHOLD ? 'badge-pass' : 'badge-fail'} tabular">${app.aiPercentage}% AI ${app.aiPercentage < IVPStore.AI_THRESHOLD ? '· Pass (< 15%)' : '· Flagged (≥ 15%)'}</span>`
+            <div><strong>AI Originality Check:</strong> ${IVPStore.escapeHtml(app.ai_verified_at || 'Awaiting verification')}</div>
+            ${typeof app.ai_percentage === 'number'
+              ? `<span class="badge ${app.ai_percentage < IVPStore.AI_THRESHOLD ? 'badge-pass' : 'badge-fail'} tabular">${app.ai_percentage}% AI ${app.ai_percentage < IVPStore.AI_THRESHOLD ? '· Pass (< 15%)' : '· Flagged (≥ 15%)'}</span>`
               : '<span class="badge badge-neutral">Awaiting LLM check</span>'}
           </div>
 
           <div class="card-actions-end">
             <button type="button" class="btn btn-secondary btn-sm" onclick="window.__viewApp('${IVPStore.escapeHtml(app.id)}')">View submission</button>
             ${flagged ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.__editApp('${IVPStore.escapeHtml(app.id)}')">Edit &amp; resubmit</button>` : ''}
+            ${app.ai_check_status === 'flag' ? `<button type="button" class="btn btn-dark btn-sm" onclick="window.__reRunAiCheck('${IVPStore.escapeHtml(app.id)}')">Re-run AI Check</button>` : ''}
           </div>
         </div>
       `;
@@ -373,7 +365,7 @@
 
   /* ---------- Wizard ---------- */
 
-  function validateStep(step, silent = false) {
+  async function validateStep(step, silent = false) {
     const panel = document.querySelector(`.wizard-step[data-panel="${step}"]`);
     if (!panel) return true;
     const fields = panel.querySelectorAll('input[required], select[required], textarea[required]');
@@ -481,7 +473,7 @@
     return el && el.files && el.files.length > 0 ? el.files[0].name : 'Not uploaded';
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     for (let s = 1; s <= TOTAL_STEPS; s++) {
       if (!validateStep(s)) {
@@ -496,8 +488,7 @@
       milestones[m.id] = el ? el.value.trim() : '';
     });
 
-    const newApp = {
-      id: 'IVP-' + Date.now().toString().slice(-5),
+    const appData = {
       name: currentUser.name,
       institution: currentUser.institution,
       phone: currentUser.phone,
@@ -510,7 +501,7 @@
       scheme: 'IVP (Innovation Voucher Programme)',
       sector: document.getElementById('app-sector').value.trim(),
       subsector: document.getElementById('app-subsector').value.trim(),
-      inventionType: document.getElementById('app-invention-type').value,
+      invention_type: document.getElementById('app-invention-type').value,
       problem: document.getElementById('app-problem').value.trim(),
       solution: document.getElementById('app-solution').value.trim(),
       description: document.getElementById('app-description').value.trim(),
@@ -520,8 +511,8 @@
       impact: document.getElementById('app-impact').value.trim(),
       collaboration: document.getElementById('app-collaboration').value.trim() || 'None',
       benefits: document.getElementById('app-benefits').value.trim(),
-      priceAdv: document.getElementById('app-price-adv').value.trim(),
-      totalCost: document.getElementById('app-total-cost').value.trim(),
+      price_advantage: document.getElementById('app-price-adv').value.trim(),
+      total_cost: parseInt(document.getElementById('app-total-cost').value.trim()) || 0,
       milestones,
       documents: {
         aadhaar: getFileName('doc-aadhaar'),
@@ -530,65 +521,48 @@
         testing: getFileName('doc-testing'),
         msme: getFileName('doc-msme')
       },
-      status: 'Pending Mentor Review',
-      aiPercentage: null,
-      aiVerifiedAt: 'Awaiting LLM verification (< 15% limit)',
-      mentorSignature: '',
-      mentorNotes: '',
-      marks: null,
-      submittedAt: new Date().toISOString()
     };
 
-    const apps = IVPStore.getApps();
-    const isResubmission = Boolean(editingAppId);
-    if (isResubmission) {
-      const idx = apps.findIndex(a => a.id === editingAppId);
-      if (idx >= 0) {
-        Object.keys(newApp.documents).forEach(k => {
-          if (newApp.documents[k] === 'Not uploaded') newApp.documents[k] = apps[idx].documents?.[k] || 'Not uploaded';
-        });
-        newApp.id = apps[idx].id;
-        newApp.submittedAt = apps[idx].submittedAt;
-        apps[idx] = newApp;
-      } else {
-        apps.unshift(newApp);
+    try {
+      const created = await IVPStore.createApplication(appData);
+      IVPStore.clearDraft(currentUser.email);
+
+      const mentorObj = IVPStore.MENTORS.find(m => m.name === appData.mentor);
+      if (mentorObj) {
+        await IVPStore.getEmails(); // trigger backend email log via frontend? No - backend handles it
       }
-    } else {
-      apps.unshift(newApp);
+
+      resetWizardForm();
+      editingAppId = null;
+      const submitBtnEl = document.getElementById('submit-app-btn');
+      if (submitBtnEl) submitBtnEl.textContent = 'Submit IVP Application';
+
+      await showStatusView();
+      IVPStore.showToast('Application submitted successfully!', 'pass');
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Submission failed. Please try again.', 'fail');
+      console.error('Submit error:', err);
     }
-    IVPStore.saveApps(apps);
-    IVPStore.clearDraft(currentUser.email);
-
-    const mentorObj = IVPStore.MENTORS.find(m => m.name === newApp.mentor);
-    IVPStore.logEmail(
-      newApp.email,
-      `Application Submitted: ${newApp.id}`,
-      `Your IVP proposal "${newApp.title}" (${newApp.voucher}) has been ${isResubmission ? 'resubmitted and queued' : 'queued'} for AI originality verification (< ${IVPStore.AI_THRESHOLD}%) and assigned to ${newApp.mentor}.`,
-      'pass'
-    );
-    if (mentorObj) {
-      IVPStore.logEmail(
-        mentorObj.email,
-        `New Proposal Assigned: ${newApp.id}`,
-        `"${newApp.title}" by ${newApp.name} is now in your review queue.`,
-        'info'
-      );
-    }
-
-    resetWizardForm();
-    editingAppId = null;
-    const submitBtnEl = document.getElementById('submit-app-btn');
-    if (submitBtnEl) submitBtnEl.textContent = 'Submit IVP Application';
-
-    showStatusView();
   }
 
-  window.__viewApp = function (appId) {
-    const app = IVPStore.getApps().find(a => a.id === appId);
+  window.__viewApp = async function (appId) {
+    const app = await IVPStore.getApplication(appId);
     if (!app) return;
     document.getElementById('detail-modal-title').textContent = `${app.title} (${app.id})`;
     document.getElementById('detail-modal-body').innerHTML = IVPStore.renderDetailBody(app);
     document.getElementById('detail-modal').classList.remove('hidden');
+  };
+
+  window.__reRunAiCheck = async function (appId) {
+    if (!confirm('Re-run AI content check on this application? This will use the current proposal text.')) return;
+    try {
+      const result = await IVPStore.reRunAiCheck(appId);
+      IVPStore.showToast('AI check re-run: ' + result.final_verdict, result.final_verdict === 'PASS' ? 'pass' : 'warn');
+      await renderMyApps();
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Re-run failed.', 'fail');
+      console.error('Re-run AI check error:', err);
+    }
   };
 
   /* ---------- Drag & Drop for Documents ---------- */

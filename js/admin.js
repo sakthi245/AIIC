@@ -1,4 +1,6 @@
-/* Admin workspace logic: dedicated login, pipeline overview, 100-mark rubric scoring */
+/* Admin workspace logic: dedicated login, pipeline overview, 100-mark rubric scoring
+ * Phase 2: All data operations go through the FastAPI backend via IVPStore API client.
+ */
 
 (() => {
   let activeFilter = 'all';
@@ -8,69 +10,70 @@
   const dashView = document.getElementById('admin-dashboard-view');
   const logoutBtn = document.getElementById('admin-logout-btn');
 
-  function init() {
+  async function init() {
     IVPStore.initLampToggle();
     IVPStore.updateBadge();
     document.getElementById('admin-login-form').addEventListener('submit', handleLogin);
     logoutBtn.addEventListener('click', handleLogout);
-    document.getElementById('admin-reset-btn').addEventListener('click', () => {
+    document.getElementById('admin-reset-btn').addEventListener('click', async () => {
       if (confirm('Reset all preview applications and notification logs to default?')) {
-        IVPStore.resetDemo();
-        IVPStore.updateBadge();
-        render();
-        IVPStore.showToast('Preview data reset.', 'warn');
+        IVPStore.showToast('Reset not available in backend mode. Data persists on server.', 'info');
       }
     });
 
     document.querySelectorAll('#admin-filters .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll('#admin-filters .chip').forEach(c => { c.classList.toggle('active', c === btn); c.setAttribute('aria-pressed', String(c === btn)); });
-        renderList();
+        document.querySelectorAll('#admin-filters .chip').forEach(c => {
+          c.classList.toggle('active', c === btn);
+          c.setAttribute('aria-pressed', String(c === btn));
+        });
+        await renderList();
       });
     });
 
-    if (admin) enterDashboard();
+    if (admin) await enterDashboard();
   }
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('admin-email').value.trim().toLowerCase();
     const pass = document.getElementById('admin-pass').value;
 
-    if (email !== IVPStore.ADMIN.email || pass !== IVPStore.ADMIN.pass) {
-      IVPStore.showToast('Invalid admin email or password.', 'fail');
-      return;
+    try {
+      const data = await IVPStore.adminLogin({ email, password: pass });
+      admin = { token: data.access_token, name: data.name, email: data.email };
+      IVPStore.setAdminSession(admin);
+      await enterDashboard();
+      IVPStore.showToast('Signed in to Admin workspace.', 'pass');
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Invalid admin email or password.', 'fail');
     }
-
-    admin = { email, name: IVPStore.ADMIN.name };
-    IVPStore.setAdminSession(admin);
-    enterDashboard();
-    IVPStore.showToast('Signed in to Admin workspace.', 'pass');
   }
 
-  function enterDashboard() {
+  async function enterDashboard() {
     loginView.classList.add('hidden');
     dashView.classList.remove('hidden');
     logoutBtn.classList.remove('hidden');
-    render();
+    await render();
   }
 
   function handleLogout() {
     admin = null;
     IVPStore.setAdminSession(null);
+    IVPStore.setToken(null);
     dashView.classList.add('hidden');
     loginView.classList.remove('hidden');
     logoutBtn.classList.add('hidden');
   }
 
-  function render() {
-    renderStats();
-    renderList();
+  async function render() {
+    await renderStats();
+    await renderList();
   }
 
-  function renderStats() {
-    const apps = IVPStore.getApps();
+  async function renderStats() {
+    const apps = await IVPStore.getApps('admin');
     const ready = apps.filter(a => a.status === 'Mentor Verified').length;
     const evaluated = apps.filter(a => a.status === 'Evaluated by Admin').length;
     const pending = apps.filter(a => a.status === 'Pending Mentor Review').length;
@@ -83,9 +86,9 @@
     `;
   }
 
-  function renderList() {
+  async function renderList() {
     const container = document.getElementById('admin-apps-list');
-    let apps = IVPStore.getApps();
+    let apps = await IVPStore.getApps('admin');
 
     if (activeFilter === 'verified') apps = apps.filter(a => a.status === 'Mentor Verified');
     if (activeFilter === 'evaluated') apps = apps.filter(a => a.status === 'Evaluated by Admin');
@@ -98,9 +101,9 @@
     }
 
     container.innerHTML = apps.map(app => {
-      const hasAi = typeof app.aiPercentage === 'number';
-      const aiPassed = hasAi && app.aiPercentage < IVPStore.AI_THRESHOLD;
-      const aiText = hasAi ? `${app.aiPercentage}% ${aiPassed ? '(Pass)' : '(Flagged)'}` : 'Pending';
+      const hasAi = typeof app.ai_percentage === 'number';
+      const aiPassed = hasAi && app.ai_percentage < IVPStore.AI_THRESHOLD;
+      const aiText = hasAi ? `${app.ai_percentage}% ${aiPassed ? '(Pass)' : '(Flagged)'}` : 'Pending';
       const canScore = app.status === 'Mentor Verified';
 
       return `
@@ -112,7 +115,7 @@
                 <span class="tabular">${IVPStore.escapeHtml(app.id)}</span>
                 <span>${IVPStore.escapeHtml(app.name)} (${IVPStore.escapeHtml(app.email)})</span>
                 <span>${IVPStore.getVoucherLabel(app.voucher)}</span>
-                <span class="tabular">${IVPStore.formatINR(app.totalCost)}</span>
+                <span class="tabular">${IVPStore.formatINR(app.total_cost)}</span>
               </div>
             </div>
             <span class="badge ${IVPStore.badgeClassFor(app.status)}">${IVPStore.escapeHtml(app.status)}</span>
@@ -138,7 +141,7 @@
                 <input type="number" class="tabular" id="eco-${app.id}" min="0" max="20" value="16" oninput="window.__updateTotal('${app.id}')">
               </div>
               <div class="rubric-box">
-                <label><span>Inclusivity &amp; Diversity</span><span class="tabular">Max 10</span></label>
+                <label><span>Inclusivity & Diversity</span><span class="tabular">Max 10</span></label>
                 <input type="number" class="tabular" id="inc-${app.id}" min="0" max="10" value="8" oninput="window.__updateTotal('${app.id}')">
               </div>
             </div>
@@ -179,36 +182,66 @@
     if (el) el.textContent = `${total} / 100`;
   };
 
-  window.__saveMarks = function (appId) {
+  window.__saveMarks = async function (appId) {
     const innovation = clamp(document.getElementById(`inn-${appId}`).value, 45);
     const scalability = clamp(document.getElementById(`sca-${appId}`).value, 25);
     const economic = clamp(document.getElementById(`eco-${appId}`).value, 20);
     const inclusivity = clamp(document.getElementById(`inc-${appId}`).value, 10);
     const total = innovation + scalability + economic + inclusivity;
 
-    const apps = IVPStore.getApps();
-    const app = apps.find(a => a.id === appId);
-    if (!app) return;
-
-    app.marks = { innovation, scalability, economic, inclusivity, total };
-    app.status = 'Evaluated by Admin';
-    IVPStore.saveApps(apps);
-
-    IVPStore.logEmail(
-      app.email,
-      `${app.id} Evaluated — Score: ${total}/100`,
-      `Evaluation completed for "${app.title}". Innovation: ${innovation}/45, Scalability: ${scalability}/25, Economic Impact: ${economic}/20, Inclusivity & Diversity: ${inclusivity}/10. Total: ${total}/100.`,
-      'pass'
-    );
-
-    render();
+    try {
+      await IVPStore.adminSaveMarks(appId, {
+        innovation,
+        scalability,
+        economic,
+        inclusivity,
+      });
+      IVPStore.showToast(`Marks saved: ${total} / 100`, 'pass');
+      await render();
+    } catch (err) {
+      IVPStore.showToast(err.message || 'Failed to save marks.', 'fail');
+      console.error('Save marks error:', err);
+    }
   };
 
-  window.__viewAdminApp = function (appId) {
-    const app = IVPStore.getApps().find(a => a.id === appId);
+  window.__viewAdminApp = async function (appId) {
+    const app = await IVPStore.getApplication(appId);
     if (!app) return;
     document.getElementById('detail-modal-title').textContent = `${app.title} (${app.id})`;
     document.getElementById('detail-modal-body').innerHTML = IVPStore.renderDetailBody(app);
+    
+    // Add admin escalate button for flagged AI checks
+    if (app.ai_check_status === 'flag') {
+      const escalateBtn = document.createElement('button');
+      escalateBtn.type = 'button';
+      escalateBtn.className = 'btn btn-dark btn-sm';
+      escalateBtn.style.marginTop = '10px';
+      escalateBtn.textContent = 'Escalate: Override AI Check';
+      escalateBtn.onclick = async () => {
+        const override = prompt('Enter override verdict (PASS or FLAG):', 'PASS');
+        if (!override || !['PASS', 'FLAG'].includes(override.toUpperCase())) {
+          IVPStore.showToast('Invalid override verdict.', 'fail');
+          return;
+        }
+        const notes = prompt('Escalation notes (required):', '');
+        if (!notes || !notes.trim()) {
+          IVPStore.showToast('Escalation notes are required.', 'fail');
+          return;
+        }
+        try {
+          await IVPStore.escalateAiCheck(appId, notes.trim(), override.toUpperCase());
+          IVPStore.showToast('AI check escalated — override set to ' + override.toUpperCase(), 'pass');
+          document.getElementById('detail-modal').classList.add('hidden');
+          await render();
+        } catch (err) {
+          IVPStore.showToast(err.message || 'Escalation failed.', 'fail');
+          console.error('Escalate error:', err);
+        }
+      };
+      const modalBody = document.getElementById('detail-modal-body');
+      modalBody.appendChild(escalateBtn);
+    }
+
     document.getElementById('detail-modal').classList.remove('hidden');
   };
 
