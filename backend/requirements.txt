@@ -1,0 +1,16 @@
+# AIIC IVP Portal — FastAPI Backend Requirements
+fastapi==0.115.0
+uvicorn[standard]==0.32.1
+psycopg[binary]>=3.2
+sqlalchemy==2.0.32
+alembic==1.13.2
+pydantic-settings==2.4.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.9
+brevo-python==5.4.0
+python-dotenv==1.0.1
+email-validator==2.4.0
+aiodocker==0.8.0  # optional: if using docker to run local AI model
+transformers==4.46.0  # for local HF model loading
+torch==2.5.0  # CPU-only by default; install CUDA variant separately if GPU available
