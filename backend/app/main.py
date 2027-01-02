@@ -32,7 +32,6 @@ from app.email_service import (
     send_application_submitted,
     send_application_returned,
     send_application_flagged,
-    send_application_approved_admin,
     send_evaluation_complete,
 )
 from app.file_storage import save_file, get_file_path
@@ -361,18 +360,11 @@ def admin_save_marks(
     if not app:
         raise HTTPException(status_code=404, detail="Application not found")
 
-    # Determine if approved or flagged based on score
     total_score = app.marks["total"]
-    if total_score >= 50:
-        send_application_approved_admin(
-            app.email, str(app.id), app.title, total_score, app.name
-        )
-        crud.log_email(db, app.email, f"Application Approved by Admin: {app.id}", f"Score: {total_score}/100")
-    else:
-        send_evaluation_complete(
-            app.email, str(app.id), app.title, total_score, app.name
-        )
-        crud.log_email(db, app.email, f"Application Evaluated (Not Approved): {app.id}", f"Score: {total_score}/100")
+    send_evaluation_complete(
+        app.email, str(app.id), app.title, total_score, app.name
+    )
+    crud.log_email(db, app.email, f"Application Evaluated by Admin: {app.id}", f"Score: {total_score}/100")
 
     return {"message": "Marks saved", "total": app.marks["total"]}
 

@@ -72,8 +72,7 @@ Applied only to mentor-verified applications:
 | Inclusivity & Diversity | 10 |
 | **Total** | **100** |
 
-- Minimum passing score: **50/100**
-- Scores below 50 are evaluated but not approved
+The rubric is for ranking/knacking purposes only — there is no pass/fail threshold.
 
 ## Voucher Pricing
 
